@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 0: Introduction | Stochastic Modeling and Simulation</title>
+<meta name="robots" content="noarchive">
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../assets/pluto/editor.c7bb3e0f.css">
+<link rel="stylesheet" href="../assets/pluto/editor.9a2507c4.css">
+<link rel="stylesheet" href="../assets/pluto/editor.f6933b66.css">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/theme.js"></script>
+<script>window.MathJax = { options: { ignoreHtmlClass: "no-MαθJax", processHtmlClass: "tex" }, tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], tags: "none" }, svg: { fontCache: "global" } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+<script src="../assets/mc-chapter-0.js"></script>
+<script defer src="../assets/runtime.js"></script>
+</head>
+<body class="course-chapter no-MαθJax">
+<header class="cb"><div class="cb-in">
+<a class="cb-home" href="../index.html">Stochastic Modeling and Simulation</a>
+<nav class="cb-nav"><span class="off">← Previous</span><details class="cb-menu"><summary>Chapter 0 ▾</summary><ul><li><span class="cur" aria-current="page">Chapter 0: Introduction</span></li><li><a href="chapter-1.html">Chapter 1: Random Variables and Distributions</a></li><li><a href="chapter-2.html">Chapter 2: Random Variate Generation</a></li><li><a href="chapter-3.html">Chapter 3: Discrete-Time Markov Chains</a></li><li><a href="chapter-4.html">Chapter 4: Monte Carlo Methods</a></li><li><a href="chapter-5.html">Chapter 5: Variance Reduction</a></li><li><a href="chapter-6.html">Chapter 6: Markov Chain Monte Carlo and the Gibbs Sampler</a></li><li><a href="chapter-7.html">Chapter 7: The Metropolis–Hastings Algorithm</a></li></ul></details><a href="chapter-1.html" title="Chapter 1: Random Variables and Distributions">Next →</a><button class="theme-switch" type="button"></button></nav>
+</div></header>
+<p class="narrow-note">These chapters are designed for a computer screen. On a phone the figures are reduced in size; a larger screen is recommended.</p>
+<main class="nb"><pluto-notebook>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h1 id="Chapter-0:-Introduction">Chapter 0: Introduction</h1>
+<p><em>Stochastic Modeling and Simulation</em></p>
+<p>This chapter introduces the central ideas of the course through experiments, games and music: what randomness is, why models require it, and how a computer simulates it. The chapter closes with a set of exercises on the mathematical background that later chapters rely on.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><script type="text/pluto">
+	
+// Load the library for consistent smooth scrolling
+const {default: scrollIntoView} = await import("data:text/javascript;base64,dmFyIFE9ZT0+Im9iamVjdCI9PXR5cGVvZiBlJiZudWxsIT1lJiYxPT09ZS5ub2RlVHlwZSxVPShlLHQpPT4oIXR8fCJoaWRkZW4iIT09ZSkmJiJ2aXNpYmxlIiE9PWUmJiJjbGlwIiE9PWUsQT0oZSx0KT0+e2lmKGUuY2xpZW50SGVpZ2h0PGUuc2Nyb2xsSGVpZ2h0fHxlLmNsaWVudFdpZHRoPGUuc2Nyb2xsV2lkdGgpe2xldCBsPWdldENvbXB1dGVkU3R5bGUoZSxudWxsKTtyZXR1cm4gVShsLm92ZXJmbG93WSx0KXx8VShsLm92ZXJmbG93WCx0KXx8KGU9PntsZXQgdD0oZT0+e2lmKCFlLm93bmVyRG9jdW1lbnR8fCFlLm93bmVyRG9jdW1lbnQuZGVmYXVsdFZpZXcpcmV0dXJuIG51bGw7dHJ5e3JldHVybiBlLm93bmVyRG9jdW1lbnQuZGVmYXVsdFZpZXcuZnJhbWVFbGVtZW50fWNhdGNoe3JldHVybiBudWxsfX0pKGUpO3JldHVybiEhdCYmKHQuY2xpZW50SGVpZ2h0PGUuc2Nyb2xsSGVpZ2h0fHx0LmNsaWVudFdpZHRoPGUuc2Nyb2xsV2lkdGgpfSkoZSl9cmV0dXJuITF9LFg9KGUsdCxsLG8sbixyLGkscyk9PnI8ZSYmaT50fHxyPmUmJmk8dD8wOnI8PWUmJnM8PWx8fGk+PXQmJnM+PWw/ci1lLW86aT50JiZzPGx8fHI8ZSYmcz5sP2ktdCtuOjAsJD1lPT5lLnBhcmVudEVsZW1lbnQ/PyhlLmdldFJvb3ROb2RlKCkuaG9zdHx8bnVsbCksdHQ9KGUsdCk9Pnt2YXIgbCxvLG4scjtpZih0eXBlb2YgZG9jdW1lbnQ+InUiKXJldHVybltdO2xldHtzY3JvbGxNb2RlOmksYmxvY2s6cyxpbmxpbmU6YSxib3VuZGFyeTpoLHNraXBPdmVyZmxvd0hpZGRlbkVsZW1lbnRzOnV9PXQsZz0iZnVuY3Rpb24iPT10eXBlb2YgaD9oOmU9PmUhPT1oO2lmKCFRKGUpKXRocm93IFR5cGVFcnJvcigiSW52YWxpZCB0YXJnZXQiKTtsZXQgdj1kb2N1bWVudC5zY3JvbGxpbmdFbGVtZW50fHxkb2N1bWVudC5kb2N1bWVudEVsZW1lbnQsbT1bXSx3PWU7Zm9yKDtRKHcpJiZnKHcpOyl7aWYoKHc9JCh3KSk9PT12KXttLnB1c2godyk7YnJlYWt9bnVsbCE9dyYmdz09PWRvY3VtZW50LmJvZHkmJkEodykmJiFBKGRvY3VtZW50LmRvY3VtZW50RWxlbWVudCl8fG51bGwhPXcmJkEodyx1KSYmbS5wdXNoKHcpfWxldCBXPW51bGwhPShvPW51bGw9PShsPXdpbmRvdy52aXN1YWxWaWV3cG9ydCk/dm9pZCAwOmwud2lkdGgpP286aW5uZXJXaWR0aCxIPW51bGwhPShyPW51bGw9PShuPXdpbmRvdy52aXN1YWxWaWV3cG9ydCk/dm9pZCAwOm4uaGVpZ2h0KT9yOmlubmVySGVpZ2h0LHtzY3JvbGxYOl8sc2Nyb2xsWTp4fT13aW5kb3cse2hlaWdodDpFLHdpZHRoOlQsdG9wOk4scmlnaHQ6TCxib3R0b206WSxsZWZ0OkN9PWUuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCksUj0ic3RhcnQiPT09c3x8Im5lYXJlc3QiPT09cz9OOiJlbmQiPT09cz9ZOk4rRS8yLFY9ImNlbnRlciI9PT1hP0MrVC8yOiJlbmQiPT09YT9MOkMsQj1bXTtmb3IobGV0IEQ9MDtEPG0ubGVuZ3RoO0QrKyl7bGV0IE89bVtEXSx7aGVpZ2h0Omosd2lkdGg6SSx0b3A6UyxyaWdodDpxLGJvdHRvbTp6LGxlZnQ6Rn09Ty5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTtpZigiaWYtbmVlZGVkIj09PWkmJk4+PTAmJkM+PTAmJlk8PUgmJkw8PVcmJk4+PVMmJlk8PXomJkM+PUYmJkw8PXEpYnJlYWs7bGV0IEc9Z2V0Q29tcHV0ZWRTdHlsZShPKSxKPXBhcnNlSW50KEcuYm9yZGVyTGVmdFdpZHRoLDEwKSxLPXBhcnNlSW50KEcuYm9yZGVyVG9wV2lkdGgsMTApLFA9cGFyc2VJbnQoRy5ib3JkZXJSaWdodFdpZHRoLDEwKSxaPXBhcnNlSW50KEcuYm9yZGVyQm90dG9tV2lkdGgsMTApLGVlPTAsZXQ9MCxlbD0ib2Zmc2V0V2lkdGgiaW4gTz9PLm9mZnNldFdpZHRoLU8uY2xpZW50V2lkdGgtSi1QOjAsZW89Im9mZnNldEhlaWdodCJpbiBPP08ub2Zmc2V0SGVpZ2h0LU8uY2xpZW50SGVpZ2h0LUstWjowLGVuPSJvZmZzZXRXaWR0aCJpbiBPPzA9PT1PLm9mZnNldFdpZHRoPzA6SS9PLm9mZnNldFdpZHRoOjAsZXI9Im9mZnNldEhlaWdodCJpbiBPPzA9PT1PLm9mZnNldEhlaWdodD8wOmovTy5vZmZzZXRIZWlnaHQ6MDtpZih2PT09TyllZT0ic3RhcnQiPT09cz9SOiJlbmQiPT09cz9SLUg6Im5lYXJlc3QiPT09cz9YKHgseCtILEgsSyxaLHgrUix4K1IrRSxFKTpSLUgvMixldD0ic3RhcnQiPT09YT9WOiJjZW50ZXIiPT09YT9WLVcvMjoiZW5kIj09PWE/Vi1XOlgoXyxfK1csVyxKLFAsXytWLF8rVitULFQpLGVlPU1hdGgubWF4KDAsZWUreCksZXQ9TWF0aC5tYXgoMCxldCtfKTtlbHNle2VlPSJzdGFydCI9PT1zP1ItUy1LOiJlbmQiPT09cz9SLXorWitlbzoibmVhcmVzdCI9PT1zP1goUyx6LGosSyxaK2VvLFIsUitFLEUpOlItKFMrai8yKStlby8yLGV0PSJzdGFydCI9PT1hP1YtRi1KOiJjZW50ZXIiPT09YT9WLShGK0kvMikrZWwvMjoiZW5kIj09PWE/Vi1xK1ArZWw6WChGLHEsSSxKLFArZWwsVixWK1QsVCk7bGV0e3Njcm9sbExlZnQ6ZWksc2Nyb2xsVG9wOmVkfT1PO2VlPU1hdGgubWF4KDAsTWF0aC5taW4oZWQrZWUvZXIsTy5zY3JvbGxIZWlnaHQtai9lcitlbykpLGV0PU1hdGgubWF4KDAsTWF0aC5taW4oZWkrZXQvZW4sTy5zY3JvbGxXaWR0aC1JL2VuK2VsKSksUis9ZWQtZWUsVis9ZWktZXR9Qi5wdXNoKHtlbDpPLHRvcDplZSxsZWZ0OmV0fSl9cmV0dXJuIEJ9LGY9ZT0+e3ZhciB0O3JldHVybiExPT09ZT97YmxvY2s6ImVuZCIsaW5saW5lOiJuZWFyZXN0In06KHQ9ZSk9PT1PYmplY3QodCkmJjAhPT1PYmplY3Qua2V5cyh0KS5sZW5ndGg/ZTp7YmxvY2s6InN0YXJ0IixpbmxpbmU6Im5lYXJlc3QifX07ZnVuY3Rpb24gYyhlLHQpe3ZhciBsO2lmKCFlLmlzQ29ubmVjdGVkfHwhKGU9PntsZXQgdD1lO2Zvcig7dCYmdC5wYXJlbnROb2RlOyl7aWYodC5wYXJlbnROb2RlPT09ZG9jdW1lbnQpcmV0dXJuITA7dD10LnBhcmVudE5vZGUgaW5zdGFuY2VvZiBTaGFkb3dSb290P3QucGFyZW50Tm9kZS5ob3N0OnQucGFyZW50Tm9kZX1yZXR1cm4hMX0pKGUpKXJldHVybjtpZigib2JqZWN0Ij09dHlwZW9mKGw9dCkmJiJmdW5jdGlvbiI9PXR5cGVvZiBsLmJlaGF2aW9yKXJldHVybiB0LmJlaGF2aW9yKHR0KGUsdCkpO2xldCBvPSJib29sZWFuIj09dHlwZW9mIHR8fG51bGw9PXQ/dm9pZCAwOnQuYmVoYXZpb3I7Zm9yKGxldHtlbDpuLHRvcDpyLGxlZnQ6aX1vZiB0dChlLGYodCkpKW4uc2Nyb2xsKHt0b3A6cixsZWZ0OmksYmVoYXZpb3I6b30pfXZhciBkLHA9KCk9PihkfHwoZD0icGVyZm9ybWFuY2UiaW4gd2luZG93P3BlcmZvcm1hbmNlLm5vdy5iaW5kKHBlcmZvcm1hbmNlKTpEYXRlLm5vdyksZCgpKTtmdW5jdGlvbiBiKGUpe2xldCB0PU1hdGgubWluKChwKCktZS5zdGFydFRpbWUpL2UuZHVyYXRpb24sMSksbD1lLmVhc2UodCksbz1lLnN0YXJ0WCsoZS54LWUuc3RhcnRYKSpsLG49ZS5zdGFydFkrKGUueS1lLnN0YXJ0WSkqbDtlLm1ldGhvZChvLG4sdCxsKSxvIT09ZS54fHxuIT09ZS55P3JlcXVlc3RBbmltYXRpb25GcmFtZSgoKT0+YihlKSk6ZS5jYigpfWZ1bmN0aW9uIHkoZSx0LGwpe2xldCBvPWFyZ3VtZW50cy5sZW5ndGg+MyYmdm9pZCAwIT09YXJndW1lbnRzWzNdP2FyZ3VtZW50c1szXTo2MDAsbj1hcmd1bWVudHMubGVuZ3RoPjQmJnZvaWQgMCE9PWFyZ3VtZW50c1s0XT9hcmd1bWVudHNbNF06ZT0+MSstLWUqZSplKmUqZSxyPWFyZ3VtZW50cy5sZW5ndGg+NT9hcmd1bWVudHNbNV06dm9pZCAwLGk9YXJndW1lbnRzLmxlbmd0aD42P2FyZ3VtZW50c1s2XTp2b2lkIDAscz1lLnNjcm9sbExlZnQsYT1lLnNjcm9sbFRvcDtiKHtzY3JvbGxhYmxlOmUsbWV0aG9kKHQsbCxvLG4pe2xldCByPU1hdGguY2VpbCh0KSxzPU1hdGguY2VpbChsKTtlLnNjcm9sbExlZnQ9cixlLnNjcm9sbFRvcD1zLGk/Lih7dGFyZ2V0OmUsZWxhcHNlZDpvLHZhbHVlOm4sbGVmdDpyLHRvcDpzfSl9LHN0YXJ0VGltZTpwKCksc3RhcnRYOnMsc3RhcnRZOmEseDp0LHk6bCxkdXJhdGlvbjpvLGVhc2U6bixjYjpyfSl9dmFyIE09ZT0+ZSYmIWUuYmVoYXZpb3J8fCJzbW9vdGgiPT09ZS5iZWhhdmlvcixrPWZ1bmN0aW9uKGUsdCl7bGV0IGw9dHx8e307cmV0dXJuIE0obCk/YyhlLHtibG9jazpsLmJsb2NrLGlubGluZTpsLmlubGluZSxzY3JvbGxNb2RlOmwuc2Nyb2xsTW9kZSxib3VuZGFyeTpsLmJvdW5kYXJ5LHNraXBPdmVyZmxvd0hpZGRlbkVsZW1lbnRzOmwuc2tpcE92ZXJmbG93SGlkZGVuRWxlbWVudHMsYmVoYXZpb3I6ZT0+UHJvbWlzZS5hbGwoZS5yZWR1Y2UoKGUsdCk9PntsZXR7ZWw6byxsZWZ0Om4sdG9wOnJ9PXQsaT1vLnNjcm9sbExlZnQscz1vLnNjcm9sbFRvcDtyZXR1cm4gaT09PW4mJnM9PT1yP2U6Wy4uLmUsbmV3IFByb21pc2UoZT0+eShvLG4scixsLmR1cmF0aW9uLGwuZWFzZSwoKT0+ZSh7ZWw6byxsZWZ0OltpLG5dLHRvcDpbcyxyXX0pLGwub25TY3JvbGxDaGFuZ2UpKV19LFtdKSl9KTpQcm9taXNlLnJlc29sdmUoYyhlLHQpKX07ZXhwb3J0e2sgYXMgZGVmYXVsdH07")
+
+const indent = true
+const aside = true
+const title_text = "Contents"
+const include_definitions = false
+
+
+const tocNode = html`<nav class="plutoui-toc">
+	<header>
+	 <span class="toc-toggle open-toc"></span>
+	 <span class="toc-toggle closed-toc"></span>
+	 ${title_text}
+	</header>
+	<section></section>
+</nav>`
+
+tocNode.classList.toggle("aside", aside)
+tocNode.classList.toggle("indent", indent)
+
+
+const getParentCell = el => el.closest("pluto-cell")
+
+const getHeaders = () => {
+	const depth = Math.max(1, Math.min(6, 2)) // should be in range 1:6
+	const range = Array.from({length: depth}, (x, i) => i+1) // [1, ..., depth]
+	
+	const selector = [
+		...(include_definitions ? [
+			`pluto-notebook pluto-cell .pluto-docs-binding`, 
+			`pluto-notebook pluto-cell assignee:not(:empty)`, 
+		] : []),
+		...range.map(i => `pluto-notebook pluto-cell h${i}`)
+	].join(",")
+	return Array.from(document.querySelectorAll(selector)).filter(el => 
+		// exclude headers inside of a pluto-docs-binding block
+		!(el.nodeName.startsWith("H") && el.closest(".pluto-docs-binding")) && !el.classList.contains("no-toc")
+	)
+}
+
+
+const document_click_handler = (event) => {
+	const path = (event.path || event.composedPath())
+	const toc = path.find(elem => elem?.classList?.contains?.("toc-toggle"))
+	if (toc) {
+		event.stopImmediatePropagation()
+		toc.closest(".plutoui-toc").classList.toggle("hide")
+	}
+}
+
+document.addEventListener("click", document_click_handler)
+
+
+const header_to_index_entry_map = new Map()
+const currently_highlighted_set = new Set()
+
+const last_toc_element_click_time = { current: 0 }
+
+const intersection_callback = (ixs) => {
+	let on_top = ixs.filter(ix => ix.intersectionRatio > 0 && ix.intersectionRect.y < ix.rootBounds.height / 2)
+	if(on_top.length > 0){
+		currently_highlighted_set.forEach(a => a.classList.remove("in-view"))
+		currently_highlighted_set.clear()
+		on_top.slice(0,1).forEach(i => {
+			let div = header_to_index_entry_map.get(i.target)
+			div.classList.add("in-view")
+			currently_highlighted_set.add(div)
+			
+			/// scroll into view
+			/*
+			const toc_height = tocNode.offsetHeight
+			const div_pos = div.offsetTop
+			const div_height = div.offsetHeight
+			const current_scroll = tocNode.scrollTop
+			const header_height = tocNode.querySelector("header").offsetHeight
+			
+			const scroll_to_top = div_pos - header_height
+			const scroll_to_bottom = div_pos + div_height - toc_height
+			
+			// if we set a scrollTop, then the browser will stop any currently ongoing smoothscroll animation. So let's only do this if you are not currently in a smoothscroll.
+			if(Date.now() - last_toc_element_click_time.current >= 2000)
+				if(current_scroll < scroll_to_bottom){
+					tocNode.scrollTop = scroll_to_bottom
+				} else if(current_scroll > scroll_to_top){
+					tocNode.scrollTop = scroll_to_top
+				}
+			*/
+		})
+	}
+}
+let intersection_observer_1 = new IntersectionObserver(intersection_callback, {
+	root: null, // i.e. the viewport
+  	threshold: 1,
+	rootMargin: "-15px", // slightly smaller than the viewport
+	// delay: 100,
+})
+let intersection_observer_2 = new IntersectionObserver(intersection_callback, {
+	root: null, // i.e. the viewport
+  	threshold: 1,
+	rootMargin: "15px", // slightly larger than the viewport
+	// delay: 100,
+})
+
+const render = (elements) => {
+	header_to_index_entry_map.clear()
+	currently_highlighted_set.clear()
+	intersection_observer_1.disconnect()
+	intersection_observer_2.disconnect()
+
+		let last_level = `H1`
+	return html`${elements.map(h => {
+	const parent_cell = getParentCell(h)
+
+		let [className, title_el] = h.matches(`.pluto-docs-binding`) ? ["pluto-docs-binding-el", h.firstElementChild] : [h.nodeName, h]
+
+	const id = title_el.matches("assignee") ?
+		title_el.innerText.replace(/^const /, "") :
+		title_el.id ?
+		title_el.id :
+		parent_cell.id
+	
+	const inner_html = title_el.innerHTML
+		
+	const a = html`<a 
+		class="${className}" 
+		title="${title_el.innerText}"
+		href="#${id}"
+	>${inner_html}</a>`
+	/* a.onmouseover=()=>{
+		parent_cell.firstElementChild.classList.add(
+			'highlight-pluto-cell-shoulder'
+		)
+	}
+	a.onmouseout=() => {
+		parent_cell.firstElementChild.classList.remove(
+			'highlight-pluto-cell-shoulder'
+		)
+	} */
+		
+		
+	a.onclick=(e) => {
+		e.preventDefault();
+		history.replaceState(null, null, a.href)
+		last_toc_element_click_time.current = Date.now()
+		scrollIntoView(h, {
+			behavior: 'smooth', 
+			block: 'start',
+		}).then(() => 
+			// sometimes it doesn't scroll to the right place
+			// solution: try a second time!
+			scrollIntoView(h, {
+				behavior: 'smooth', 
+				block: 'start',
+			})
+	   )
+	}
+	   
+	// Remove any `id` attributes recursively, because they may interfere with linking-to-id using `#`
+	const removeIdAttributes = (el) => {
+		if (el && el.nodeType === 1) { // Element node
+			if (el.hasAttribute?.("id")) el.removeAttribute?.("id")
+			el.childNodes.forEach(removeIdAttributes)
+		}
+	}
+	removeIdAttributes(a)
+
+	// Remove Click-To-Copy-Header-ID feature
+	a.querySelectorAll("pluto-header-id-copy-wrapper").forEach(el => el.remove())
+
+	const row =  html`<div class="toc-row ${className} after-${last_level}">${a}</div>`
+		intersection_observer_1.observe(title_el)
+		intersection_observer_2.observe(title_el)
+		header_to_index_entry_map.set(title_el, row)
+
+	if(className.startsWith("H"))
+		last_level = className
+		
+	return row
+})}`
+}
+
+const invalidated = { current: false }
+
+const updateCallback = () => {
+	if (!invalidated.current) {
+		tocNode.querySelector("section").replaceWith(
+			html`<section>${render(getHeaders())}</section>`
+		)
+	}
+}
+updateCallback()
+setTimeout(updateCallback, 100)
+setTimeout(updateCallback, 1000)
+setTimeout(updateCallback, 5000)
+
+const notebook = document.querySelector("pluto-notebook")
+
+
+// We have a mutationobserver for each cell:
+const mut_observers = {
+	current: [],
+}
+
+const createCellObservers = () => {
+	mut_observers.current.forEach((o) => o.disconnect())
+	mut_observers.current = Array.from(notebook.querySelectorAll("pluto-cell")).map(el => {
+		const o = new MutationObserver(updateCallback)
+		o.observe(el, {attributeFilter: ["class"]})
+		return o
+	})
+}
+createCellObservers()
+
+// And one for the notebook's child list, which updates our cell observers:
+const notebookObserver = new MutationObserver(() => {
+	updateCallback()
+	createCellObservers()
+})
+notebookObserver.observe(notebook, {childList: true})
+
+// And finally, an observer for the document.body classList, to make sure that the toc also works when it is loaded during notebook initialization
+const bodyClassObserver = new MutationObserver(updateCallback)
+bodyClassObserver.observe(document.body, {attributeFilter: ["class"]})
+
+// Hide/show the ToC when the screen gets small
+let match_listener = () => {
+	const small = (tocNode.closest("pluto-editor") ?? document.body).scrollWidth < 1000
+	tocNode.classList.toggle("smallscreen", small)
+	tocNode.classList.toggle("hide", small)
+}
+for(let s of [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000]) {
+	let m = matchMedia(`(max-width: ${s}px)`)
+	m.addListener(match_listener)
+	invalidation.then(() => m.removeListener(match_listener))
+}
+match_listener()
+
+invalidation.then(() => {
+	invalidated.current = true
+	intersection_observer_1.disconnect()
+	intersection_observer_2.disconnect()
+	notebookObserver.disconnect()
+	bodyClassObserver.disconnect()
+	mut_observers.current.forEach((o) => o.disconnect())
+	document.removeEventListener("click", document_click_handler)
+})
+
+return tocNode
+</script>
+<style>
+@media not print {
+
+.plutoui-toc {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Cantarell, "Apple Color Emoji",
+		"Segoe UI Emoji", "Segoe UI Symbol", system-ui, sans-serif;
+	--main-bg-color: #fafafa;
+	--pluto-output-color: hsl(0, 0%, 36%);
+	--pluto-output-h-color: hsl(0, 0%, 21%);
+	--sidebar-li-active-bg: rgb(235, 235, 235);
+	--icon-filter: unset;
+}
+
+@media (prefers-color-scheme: dark) {
+	.plutoui-toc {
+		--main-bg-color: #303030;
+		--pluto-output-color: hsl(0, 0%, 90%);
+		--pluto-output-h-color: hsl(0, 0%, 97%);
+		--sidebar-li-active-bg: rgb(82, 82, 82);
+		--icon-filter: invert(1);
+	}
+}
+
+.plutoui-toc.aside {
+	color: var(--pluto-output-color);
+	position: fixed;
+	right: 1rem;
+	top: 5rem;
+	width: min(80vw, 300px);
+	padding: 0.5rem;
+	padding-top: 0em;
+	
+	border-radius: 10px;
+	max-height: calc(100vh - 5rem - 90px);
+	overflow: auto;
+	z-index: 40;
+	background-color: var(--main-bg-color);
+	transition: transform 300ms cubic-bezier(0.18, 0.89, 0.45, 1.12);
+}
+
+.plutoui-toc.smallscreen:not(.hide) {
+	box-shadow: 0 0 11px 0px #00000010;
+}
+
+.plutoui-toc.aside.hide {
+	transform: translateX(calc(100% - 28px));
+	color: transparent;
+}
+.plutoui-toc.aside.hide section {
+	display: none;
+}
+.plutoui-toc.aside.hide header {
+	margin-bottom: 0em;
+	padding-bottom: 0em;
+	border-bottom: none;
+}
+}  
+.plutoui-toc.aside.hide .open-toc,
+.plutoui-toc.aside:not(.hide) .closed-toc,
+.plutoui-toc:not(.aside) .closed-toc {
+	display: none;
+}
+
+@media (prefers-reduced-motion) {
+  .plutoui-toc.aside {
+	transition-duration: 0s;
+  }
+}
+
+.toc-toggle {
+	cursor: pointer;
+    padding: 1em;
+    margin: -1em;
+    margin-right: -0.7em;
+    line-height: 1em;
+    display: flex;
+}
+
+.toc-toggle::before {
+    content: "";
+    display: inline-block;
+    height: 1em;
+    width: 1em;
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/list-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LW88L3RpdGxlPjxsaW5lIHgxPSIxNjAiIHkxPSIxNDQiIHgyPSI0NDgiIHkyPSIxNDQiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGxpbmUgeDE9IjE2MCIgeTE9IjI1NiIgeDI9IjQ0OCIgeTI9IjI1NiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48bGluZSB4MT0iMTYwIiB5MT0iMzY4IiB4Mj0iNDQ4IiB5Mj0iMzY4IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjxjaXJjbGUgY3g9IjgwIiBjeT0iMTQ0IiByPSIxNiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjI1NiIgcj0iMTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGNpcmNsZSBjeD0iODAiIGN5PSIzNjgiIHI9IjE2IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjwvc3ZnPg==");
+    background-size: 1em;
+	filter: var(--icon-filter);
+}
+
+.aside .toc-toggle.open-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-forward-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI2OCAxMTIgNDEyIDI1NiAyNjggNDAwIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIzOTIiIHkxPSIyNTYiIHgyPSIxMDAiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+.aside .toc-toggle.closed-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-back-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI0NCA0MDAgMTAwIDI1NiAyNDQgMTEyIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIxMjAiIHkxPSIyNTYiIHgyPSI0MTIiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+
+
+
+.plutoui-toc header {
+	display: flex;
+	align-items: center;
+	gap: .3em;
+	font-size: 1.5em;
+	
+	margin-bottom: 0.4em;
+	padding: 0.5rem;
+	margin-left: 0;
+	margin-right: 0;
+	font-weight: bold;
+	
+	position: sticky;
+	top: 0px;
+	background: var(--main-bg-color);
+	z-index: 41;
+}
+.plutoui-toc.aside header {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+.plutoui-toc section .toc-row {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding: .1em;
+	border-radius: .2em;
+}
+
+.plutoui-toc section .toc-row.H1 {
+	margin-top: 1em;
+}
+
+
+.plutoui-toc.aside section .toc-row.in-view {
+	background: var(--sidebar-li-active-bg);
+}
+
+
+	
+.highlight-pluto-cell-shoulder {
+	background: rgba(0, 0, 0, 0.05);
+	background-clip: padding-box;
+}
+
+.plutoui-toc section a {
+	text-decoration: none;
+	font-weight: normal;
+	color: var(--pluto-output-color);
+}
+.plutoui-toc section a:hover {
+	color: var(--pluto-output-h-color);
+}
+
+.plutoui-toc.indent section a.H1 {
+	font-weight: 700;
+	line-height: 1em;
+}
+
+.plutoui-toc.indent section .after-H2 a { padding-left: 10px; }
+.plutoui-toc.indent section .after-H3 a { padding-left: 20px; }
+.plutoui-toc.indent section .after-H4 a { padding-left: 30px; }
+.plutoui-toc.indent section .after-H5 a { padding-left: 40px; }
+.plutoui-toc.indent section .after-H6 a { padding-left: 50px; }
+
+.plutoui-toc.indent section a.H1 { padding-left: 0px; }
+.plutoui-toc.indent section a.H2 { padding-left: 10px; }
+.plutoui-toc.indent section a.H3 { padding-left: 20px; }
+.plutoui-toc.indent section a.H4 { padding-left: 30px; }
+.plutoui-toc.indent section a.H5 { padding-left: 40px; }
+.plutoui-toc.indent section a.H6 { padding-left: 50px; }
+
+
+.plutoui-toc.indent section a.pluto-docs-binding-el,
+.plutoui-toc.indent section a.ASSIGNEE
+	{
+	font-family: JuliaMono, monospace;
+	font-size: .8em;
+	
+	font-weight: 700;
+    font-style: italic;
+	color: var(--cm-var-color); 
+}
+.plutoui-toc.indent section a.pluto-docs-binding-el::before,
+.plutoui-toc.indent section a.ASSIGNEE::before
+	{
+	content: "> ";
+	opacity: .3;
+}
+</style>
+</div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.1-How-to-use-these-pages">0.1 How to use these pages</h2>
+<p>Each chapter combines explanatory text, interactive figures, and questions for self-assessment.</p>
+<ul>
+<li><p><strong>Figures.</strong> The controls above each figure &#40;menus, sliders, and buttons such as <em>New data</em>&#41; modify the experiment. Every run draws a fresh set of random numbers, so results differ from one run to the next. Figures marked with ▶ display a process step by step.</p>
+</li>
+<li><p><strong>Questions.</strong> Multiple-choice and numerical questions provide immediate feedback. Boxes labelled <em>Answer</em> or <em>Hint</em> contain the solution or a suggestion; each question is best attempted before consulting them.</p>
+</li>
+<li><p><strong>Programming exercises.</strong> Some chapters include short Julia functions in which a part is missing or incorrect. The reader enters the correction and presses <em>Check</em> to verify it.</p>
+</li>
+</ul>
+<p>The course uses the programming language <strong>Julia</strong> for all computational examples. The table below summarises the commands that occur most frequently.</p>
+<table><tr><th align="left">purpose</th><th align="left">Julia</th><th align="left">remark</th></tr><tr><td align="left">vector</td><td align="left"><code>x &#61; &#91;3, 1, 4&#93;</code></td><td align="left">indices start at 1: <code>x&#91;1&#93;</code> is 3, <code>x&#91;end&#93;</code> is 4</td></tr><tr><td align="left">range</td><td align="left"><code>1:6</code>, <code>0:0.1:1</code></td><td align="left"></td></tr><tr><td align="left">element-wise operation</td><td align="left"><code>x .^ 2</code>, <code>exp.&#40;x&#41;</code></td><td align="left">the dot applies the operation to each element</td></tr><tr><td align="left">function</td><td align="left"><code>f&#40;x&#41; &#61; x^2 &#43; 1</code></td><td align="left"><code>function f&#40;x&#41; … end</code> for longer functions</td></tr><tr><td align="left">loop</td><td align="left"><code>for k in 1:10 … end</code></td><td align="left"></td></tr><tr><td align="left">random numbers</td><td align="left"><code>rand&#40;&#41;</code>, <code>rand&#40;1:6&#41;</code>, <code>randn&#40;&#41;</code></td><td align="left">uniform on <span class="tex">$&#91;0, 1&#41;$</span>, a die, a standard normal number</td></tr><tr><td align="left">reproducibility</td><td align="left"><code>rng &#61; Xoshiro&#40;1&#41;; rand&#40;rng&#41;</code></td><td align="left">the same seed gives the same numbers</td></tr><tr><td align="left">summaries</td><td align="left"><code>sum</code>, <code>mean</code>, <code>median</code>, <code>var</code>, <code>count&#40;&#61;&#61;&#40;6&#41;, x&#41;</code></td><td align="left"><code>mean</code>, <code>median</code> and <code>var</code> need <code>using Statistics</code></td></tr></table>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.2-Randomness,-models-and-simulation">0.2 Randomness, models and simulation</h2>
+<p>Many processes in nature can be predicted precisely. With a few laws and a known initial state, one can calculate the position of a planet next year, the time a stone takes to fall from a tower, or the current in an electrical circuit. Other processes cannot be predicted with this <strong>certainty</strong>: whether a tossed coin shows heads, when the next customer enters a shop, which molecule in a cell reacts next, or how much snow will fall in Dresden next Tuesday. Such processes are called <strong>random</strong> or <strong>stochastic</strong>.</p>
+<p>A few terms describe randomness precisely. A random experiment has several possible results, called <strong>outcomes</strong>. The set of all outcomes is the <strong>sample space</strong>, for example &#123;heads, tails&#125; for a coin. An <strong>event</strong> is a set of outcomes, for example &quot;an even number&quot; &#61; &#123;2, 4, 6&#125; for a die. A <strong>probability</strong> is a number between 0 &#40;impossible&#41; and 1 &#40;certain&#41; that measures how likely an event is. A <strong>probability distribution</strong> assigns a probability to every possible outcome, and these probabilities sum to 1. A <strong>random variable</strong> is a quantity determined by the outcome, such as the number shown by a die. A <strong>realisation</strong> is one observed result, such as the sequence H, T, T, H from four tosses. Chapter 1 defines these terms formally.</p>
+<p>Randomness has different causes. Sometimes the laws are deterministic, but the outcome depends so sensitively on details that cannot be measured, such as the exact speed and spin of a coin, that it is unpredictable in practice. Sometimes a system has very many interacting parts, such as the cars in a city or the molecules in a gas, and nobody can follow all of them. Some processes, such as radioactive decay, are random in principle, as far as physics knows today.</p>
+<p>Although single outcomes are unpredictable, random processes follow regular patterns. A fair coin, for example, shows heads in about half of a large number of tosses. <strong>Probability theory</strong> describes these patterns. Randomness appears in almost every field of science and engineering:</p>
+<ul>
+<li><p><strong>physics and chemistry:</strong> diffusion, radioactive decay, chemical reactions between small numbers of molecules;</p>
+</li>
+<li><p><strong>biology and medicine:</strong> mutations, gene expression in single cells, epidemics;</p>
+</li>
+<li><p><strong>engineering:</strong> noise in signals, the reliability of machines, queues in networks;</p>
+</li>
+<li><p><strong>economics:</strong> prices, insurance claims, the demand for a product;</p>
+</li>
+<li><p><strong>data science and machine learning:</strong> random sampling of data, random initialisation of neural networks, stochastic gradient descent, generative models.</p>
+</li>
+</ul>
+<p>A <strong>deterministic model</strong> predicts exactly which state a system will be in, whereas a <strong>stochastic model</strong> predicts only the <strong>probabilities</strong> of the states. A weather model, for example, does not state &quot;it will rain tomorrow&quot; but &quot;the probability of rain is 60 &#37;&quot;. A <strong>stochastic simulation</strong> generates many <strong>realisations</strong> of a stochastic model on a computer; from them, quantities can be estimated that cannot be calculated by hand.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.3-Intuition-about-randomness">0.3 Intuition about randomness</h2>
+<p>Many practical tasks require random choices: a survey selects participants at random, a password should be unpredictable, a clinical trial assigns patients to treatments at random. It is tempting to make such choices by hand. How well can a person produce randomness?</p>
+<div class="admonition tip"><p class="admonition-title">Experiment: a sequence of coin tosses</p><p>Write a sequence of coin tosses <strong>without a coin</strong>, as a string of the letters H &#40;heads&#41; and T &#40;tails&#41;, and make it as random as possible. Sequences of 20 to 400 letters are accepted; 50 to 100 letters give a useful result. Other characters are ignored. Replace the example in Figure 0.1 by this sequence and press <em>Check my sequence</em>.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.1.</strong> Distribution of the number of switches &#40;left&#41; and of the longest run &#40;right&#41; in 20 000 simulated sequences of a fair coin of the same length as the entered sequence &#40;blue&#41;, and the values of the entered sequence &#40;red&#41;.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.coins(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>How can one decide whether a sequence comes from a fair coin? For a fair coin, every sequence of <span class="tex">$n$</span> tosses has the same probability: each toss has probability <span class="tex">$1/2$</span>, and the tosses are independent, so the probabilities multiply,</p>
+<p class="tex">$$P&#40;\text&#123;sequence&#125;&#41; &#61; \tfrac12 \cdot \tfrac12 \cdots \tfrac12 &#61; 2^&#123;-n&#125; .$$</p>
+<p>No single sequence is therefore &quot;more random&quot; than another. What can be judged is a <strong>summary statistic</strong>, a number computed from the sequence. Figure 0.1 uses two: the number of <strong>switches</strong> between H and T, and the length of the <strong>longest run</strong> of equal letters. For each statistic, the computer simulates 20 000 fair-coin sequences of the same length and draws the results as a histogram; the red line marks the entered sequence.</p>
+<p>If the red line lies in a <strong>tail</strong>, where the bars are short, a fair coin rarely produces such a value. Then either the coin was unlucky, or the sequence was not produced by a fair coin. The percentages below the figure give the fraction of simulated sequences that are at least as extreme as yours; a value below about 5 &#37; is usually called unusual. This is evidence, not proof. People typically switch too often and avoid long runs.</p>
+<p>The experiment illustrates three points:</p>
+<ol>
+<li><p><strong>Randomness is a property of the process, not of a single outcome.</strong> One can only ask whether an outcome is <em>plausible</em> under a given random process.</p>
+</li>
+<li><p><strong>Intuition about randomness is unreliable.</strong></p>
+</li>
+<li><p><strong>Simulation provides a reference:</strong> many realisations of the model &quot;fair coin&quot; were simulated, and the sequence was compared with them.</p>
+</li>
+</ol>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.4-Why-models-need-randomness">0.4 Why models need randomness</h2>
+<p>Why should a model contain randomness at all, if a deterministic model with average values is simpler? Consider a ticket counter with one clerk.</p>
+<ul>
+<li><p>Serving one customer takes exactly <strong>1 minute</strong>.</p>
+</li>
+<li><p>Customers arrive at an average rate of <span class="tex">$\lambda$</span> per minute, for example <span class="tex">$\lambda &#61; 0.9$</span>. Since one service takes one minute, <span class="tex">$\lambda$</span> is the fraction of time in which the clerk is busy, the <strong>load</strong>.</p>
+</li>
+</ul>
+<p>Customers arrive on average every <span class="tex">$1/0.9 \approx 1.1$</span> minutes, and each is served in 1 minute. One might therefore expect that nobody has to wait. In the <strong>deterministic model</strong>, one customer arrives every <span class="tex">$1/\lambda$</span> minutes; the clerk serves each customer before the next one arrives, and indeed nobody waits. In the <strong>stochastic model</strong>, customers arrive at the same average rate, but at random times and independently of each other. Both models have the same averages. Figure 0.2 compares them.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.2.</strong> A counter that serves each customer in exactly 1 minute. Top: each customer is drawn as a bar that starts at the arrival &#40;black tick&#41;; the red part is the waiting time, the blue part the service. Regular and random arrivals have the same average rate. Bottom left: the number of people waiting over one simulated day. Bottom right: the mean waiting time per customer as a function of the load, estimated from 200 000 minutes of simulation; the chosen load is circled.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.counter(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>In the stochastic model, customers sometimes arrive in quick succession. The clerk cannot serve them all at once, and a queue forms. At other times nobody comes, and the clerk is idle. Idle time cannot be saved and used later, so the waiting caused by busy periods is never compensated by free periods. The closer the load is to 1, the less free time is available to clear a queue, and the mean waiting time grows rapidly &#40;bottom right&#41;.</p>
+<p>The deterministic model gives the correct averages, but it predicts no waiting at all. A model of averages is not sufficient when <strong>fluctuations</strong> determine the result. Other examples are queues in traffic and computer networks, the extinction of an epidemic that starts with few cases, and chemical reactions between few molecules.</p>
+<div class="admonition question"><p class="admonition-title">Question 0.1</p><p>The deterministic model of the counter predicts that nobody waits at a load of 0.9. When is a deterministic model of this type sufficient, and when is a stochastic model necessary?</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition hint"><p class="admonition-title">Answer</p><p>A deterministic model describes averages. It is sufficient when the quantity of interest depends only on average behaviour and the random fluctuations about it are small. A stochastic model is necessary when the quantity of interest depends on the fluctuations themselves &#40;queues, extinction, failures, extremes&#41;, because an average does not show them.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.5-Unpredictable-individuals,-predictable-ensembles">0.5 Unpredictable individuals, predictable ensembles</h2>
+<p>Section 0.4 showed that randomness changes the behaviour of a model. If each single event is random, how can a stochastic model predict anything? The board of Francis Galton &#40;1889&#41; gives the answer. Balls fall through rows of pegs; at each peg, a ball goes to the left or to the right with equal probability.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.3.</strong> Each ball &#40;red path&#41; is deflected to the left or to the right at every peg with probability ½. The position of a single ball cannot be predicted, but after many balls the histogram approaches the binomial distribution &#40;dashed line, shown after the last ball&#41;.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.galton0(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>The path of one ball cannot be predicted, but the distribution of many balls can. A ball lands in bin <span class="tex">$k$</span> if it goes to the right exactly <span class="tex">$k$</span> times in <span class="tex">$n$</span> rows. There are <span class="tex">$\binom&#123;n&#125;&#123;k&#125;$</span> such paths, and each path has probability <span class="tex">$2^&#123;-n&#125;$</span>. The fraction of balls in bin <span class="tex">$k$</span> therefore approaches</p>
+<p class="tex">$$P&#40;K &#61; k&#41; &#61; \binom&#123;n&#125;&#123;k&#125;\, 2^&#123;-n&#125;, \qquad k &#61; 0, 1, \dots, n .$$</p>
+<p>This is the <strong>binomial distribution</strong> &#40;Section 1.6&#41;.</p>
+<p>The Galton board illustrates the central idea of the course: individual events are <strong>random</strong>, but many events together show a clear distribution. A <strong>stochastic model</strong> describes this ensemble, the collection of all possible results with their probabilities, and a <strong>stochastic simulation</strong> produces individual realisations, from which properties of the ensemble are estimated.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.6-Probability-distributions">0.6 Probability distributions</h2>
+<p>The Galton board produces one particular distribution. Other random quantities have other distributions. A <strong>probability distribution</strong> gives the probability of each possible value, or of each range of values. Select a quantity in Figure 0.4; the data are simulated from a model.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.4.</strong> 5000 simulated values of the chosen quantity &#40;blue&#41; and the distribution of the model that generated them &#40;black&#41;. The red line is the sample mean.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.dists(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>The mechanism that produces a quantity determines the shape of its distribution:</p>
+<table><tr><th align="left">mechanism</th><th align="left">distribution</th><th align="left">example</th></tr><tr><td align="left">sum of many small independent effects</td><td align="left">normal</td><td align="left">body height</td></tr><tr><td align="left">count of rare independent events</td><td align="left">Poisson</td><td align="left">typing errors on a page</td></tr><tr><td align="left">waiting time without memory</td><td align="left">exponential</td><td align="left">time to the next bus</td></tr><tr><td align="left">growth in which effects multiply</td><td align="left">heavy-tailed</td><td align="left">population of a town</td></tr></table>
+<p>Not every distribution has a typical value. The mean is a good summary of body heights. It is not a good summary of town populations, because a few very large towns dominate it: in Figure 0.4, the mean is several times the median.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.7-One-experiment-is-not-enough">0.7 One experiment is not enough</h2>
+<p>A simulation is a random experiment, so its result is random. This section shows how the error of a simulated average depends on the number of samples. A fair die is rolled <span class="tex">$n$</span> times, and the average of the results is calculated. Figure 0.5 shows this running average for 20 independent experiments.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.5.</strong> Each line is the running average of one experiment in which a fair die is rolled repeatedly.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.runavg(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>For small <span class="tex">$n$</span>, the averages differ considerably. For large <span class="tex">$n$</span>, they approach the expected value 3.5. This is the <strong>law of large numbers</strong> &#40;Section 1.5.5&#41;; it is the reason why stochastic simulation works. The width of the shaded band decreases like <span class="tex">$1/\sqrt n$</span>.</p>
+<p>To see why, a number is needed that measures how much a random quantity <strong>varies</strong> around its mean. This is the <strong>variance</strong>: the average squared distance from the mean. For <span class="tex">$n$</span> values <span class="tex">$x_1, \dots, x_n$</span> with mean <span class="tex">$\bar x$</span>, it is estimated by</p>
+<p class="tex">$$s^2 &#61; \frac&#123;1&#125;&#123;n-1&#125; \sum_&#123;i&#61;1&#125;^&#123;n&#125; &#40;x_i - \bar x&#41;^2 .$$</p>
+<p>Each term <span class="tex">$x_i - \bar x$</span> is the distance of one value from the mean. It is squared so that positive and negative distances do not cancel. The sum is divided by <span class="tex">$n - 1$</span> instead of <span class="tex">$n$</span> because the mean <span class="tex">$\bar x$</span> was computed from the same data; for large <span class="tex">$n$</span> the difference is negligible. The square root <span class="tex">$s$</span> is the <strong>standard deviation</strong>. It has the same unit as the data.</p>
+<p>For a die, the mean <span class="tex">$\mu &#61; 3.5$</span> is known and all six faces are equally likely, so the variance is the average over the faces:</p>
+<p class="tex">$$\sigma^2 &#61; \frac&#123;&#40;1-3.5&#41;^2 &#43; &#40;2-3.5&#41;^2 &#43; \dots &#43; &#40;6-3.5&#41;^2&#125;&#123;6&#125; &#61; \frac&#123;35&#125;&#123;12&#125; \approx 2.9, \qquad \sigma \approx 1.7 .$$</p>
+<p>Two rules follow from the definition:</p>
+<ol>
+<li><p>For independent rolls, <strong>variances add</strong>: the variance of the sum of two rolls is <span class="tex">$\sigma^2 &#43; \sigma^2$</span>.</p>
+</li>
+<li><p>Dividing a random quantity by a number <span class="tex">$n$</span> divides its variance by <span class="tex">$n^2$</span>.</p>
+</li>
+</ol>
+<p>The sum of <span class="tex">$n$</span> rolls therefore has variance <span class="tex">$n\sigma^2$</span>, and the average &#40;the sum divided by <span class="tex">$n$</span>&#41; has variance</p>
+<p class="tex">$$\mathrm&#123;Var&#125;\Big&#40;\frac&#123;1&#125;&#123;n&#125;\sum_&#123;i&#61;1&#125;^n X_i\Big&#41; &#61; \frac&#123;n\sigma^2&#125;&#123;n^2&#125; &#61; \frac&#123;\sigma^2&#125;&#123;n&#125;, \qquad \text&#123;standard deviation &#125; \frac&#123;\sigma&#125;&#123;\sqrt n&#125;.$$</p>
+<p>The <strong>typical error</strong> of an average of <span class="tex">$n$</span> independent samples is therefore proportional to <span class="tex">$1/\sqrt n$</span>. To reduce the error by a factor of 10, one needs 100 times as many samples. A simulation result should therefore always be reported together with an estimate of its error. Chapter 4 develops this into the Monte Carlo method, and Chapter 5 shows how the factor <span class="tex">$\sigma$</span> can be reduced.</p>
+<div class="admonition question"><p class="admonition-title">Question 0.2</p><p>A simulation of the counter model of Section 0.4 gives a mean waiting time of 3.8 minutes. A second simulation with different random numbers gives 5.1 minutes. Which value is correct, and what must be reported?</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition hint"><p class="admonition-title">Answer</p><p>Neither value alone is correct. Each simulation gives one random result, and the difference between the two shows the size of the random error. Report the average of many independent simulations together with its standard error.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 0.3</div><div class="quiz-q"><div class="markdown"><p>A simulation with 10 000 runs gives a result with a standard error of 0.02. How many runs are needed for a standard error of 0.01?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>20 000</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>40 000</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>100 000</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Doubling the number of runs reduces the error only by a factor <span class="tex">$\sqrt 2$</span>, to about 0.014.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Correct. The error is proportional to <span class="tex">$1/\sqrt n$</span>; halving it requires four times as many runs.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>Ten times as many runs reduce the error by a factor <span class="tex">$\sqrt&#123;10&#125; \approx 3.2$</span>, to about 0.006.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 0.4</div><div class="quiz-q"><div class="markdown"><p>A fair die has been rolled 600 times, and a six appeared only 80 times instead of the expected 100. What is the expected number of sixes in the next 600 rolls?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>More than 100, because the die has to make up for the missing sixes.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>100</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>Fewer than 100, because the die appears to be biased against sixes.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>The die has no memory of earlier rolls. Each roll is a six with probability <span class="tex">$1/6$</span>, whatever happened before.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Correct. The law of large numbers does not work by compensation. The early deficit of 20 sixes is not corrected; it becomes negligible <em>relative</em> to the growing total.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>For a fair die, 80 sixes in 600 rolls are unusual but possible. If the die is known to be fair, the expected number in the next 600 rolls is 100.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.8-Waiting-for-a-pattern">0.8 Waiting for a pattern</h2>
+<p>The previous sections used random numbers to estimate averages. This section uses them to answer a question that intuition answers incorrectly. A fair coin is tossed repeatedly. At each position, the patterns HH and HT both have probability <span class="tex">$\tfrac12 \cdot \tfrac12 &#61; \tfrac14$</span>. The next two questions are best answered before consulting Figure 0.6.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 0.5</div><div class="quiz-q"><div class="markdown"><p>What is the expected number of tosses until <strong>HH</strong> occurs for the first time?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>First-step analysis below: <span class="tex">$E_s &#61; 6$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.1z"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.001 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 0.6</div><div class="quiz-q"><div class="markdown"><p>What is the expected number of tosses until <strong>HT</strong> occurs for the first time?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>After the first H, the pattern is completed by the first T, however many further H follow: <span class="tex">$2 &#43; 2 &#61; 4$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.1x"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.001 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>Figure 0.6 simulates both waiting times. Other patterns &#40;up to six letters&#41; and a biased coin can also be selected.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.6.</strong> Distribution of the number of tosses until each pattern appears for the first time, over many simulated experiments. Dashed lines: simulated means.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.patterns(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>With a fair coin, HH needs 6 tosses on average and HT needs 4, although both patterns have the same probability <span class="tex">$\tfrac14$</span> at every position. The difference becomes clear in a diagram &#40;Figure 0.7&#41;. Each circle is a state, the useful part of the tosses so far, and each arrow is one toss.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.7.</strong> The two waiting problems as diagrams.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.patternDiagram(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>For HH, a T after the first H sends the process back to the start. For HT, another H after the first H does no harm: it can serve as the start of the pattern. The diagrams give the exact answer. Let <span class="tex">$E_s$</span> be the expected number of remaining tosses in the state <em>start</em>, and <span class="tex">$E_h$</span> in the state <em>H</em>. One toss is always made, and each arrow is followed with probability <span class="tex">$\tfrac12$</span>. For HH,</p>
+<p class="tex">$$E_s &#61; 1 &#43; \tfrac12 E_h &#43; \tfrac12 E_s, \qquad E_h &#61; 1 &#43; \tfrac12 \cdot 0 &#43; \tfrac12 E_s ,$$</p>
+<p>with the solution <span class="tex">$E_h &#61; 4$</span> and <span class="tex">$E_s &#61; 6$</span>. This method is <strong>first-step analysis</strong>: it conditions on the result of the first toss. Diagrams of this type are <strong>Markov chains</strong>, the subject of Chapter 3.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.9-Games-of-chance-and-strategy">0.9 Games of chance and strategy</h2>
+<h3 id="0.9.1-Penney&#39;s-game">0.9.1 Penney&#39;s game</h3>
+<p>Section 0.8 showed that patterns with equal probabilities can have different waiting times. Walter Penney &#40;1969&#41; turned this fact into a game. Each of two players selects a pattern of three tosses. A fair coin is tossed until one of the two patterns occurs, and the player of this pattern wins. All eight patterns have probability <span class="tex">$\tfrac18$</span> at each position, so the game seems fair. The player selects first; the computer selects second.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.8.</strong> Penney&#39;s game. Each circle is one toss of a fair coin. The race stops as soon as the last three tosses form one of the two patterns.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.penney(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>The computer uses a fixed rule. If the player&#39;s pattern is <span class="tex">$A\,B\,C$</span>, the computer selects <span class="tex">$\bar B\,A\,B$</span>, where <span class="tex">$\bar B$</span> is the opposite of the player&#39;s second letter. The computer&#39;s pattern thus ends with the first two letters of the player&#39;s pattern, and in most games it occurs one toss earlier.</p>
+<p><strong>Example.</strong> The player selects HHH, and the computer selects THH. The player wins only if the first three tosses are HHH, which has probability <span class="tex">$\tfrac18$</span>. In all other cases, a T occurs before the first HHH; this T and the next two H form THH, which therefore occurs first. The computer wins with probability <span class="tex">$\tfrac78$</span>.</p>
+<p>Table 0.1 gives the probability that the computer&#39;s reply wins, for each pattern.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Table 0.1.</strong> Exact probabilities that the computer&#39;s reply appears before the player&#39;s pattern, from J. H. Conway&#39;s formula.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.penneyTable(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>Every pattern is beaten by another pattern: THH beats HHT, HHT beats HTT, HTT beats TTH, and TTH beats THH. No pattern is best, and the second player has the advantage. A game with this property is <strong>non-transitive</strong>. Rock–paper–scissors is the best-known example.</p>
+<h3 id="0.9.2-Rock–paper–scissors-against-a-predictor">0.9.2 Rock–paper–scissors against a predictor</h3>
+<p>Rock beats scissors, scissors beats paper, and paper beats rock. If a player selects each move with probability <span class="tex">$\tfrac13$</span>, independently of the past, no strategy of the opponent wins more than one third of the rounds on average.</p>
+<p>The computer in Figure 0.9 does not play randomly. It counts which move the player chose after each of the player&#39;s previous moves, estimates from these counts the probability of the next move, and plays the move that beats the most probable one. Play at least 30 rounds.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.9.</strong> Rock–paper–scissors against a predictor. Right table: how often each move of the player followed each previous move, as counted by the computer.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.rps(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>If the computer wins clearly more than one third of the rounds, the player&#39;s next move was predictable from the previous one. The counts of the computer estimate the <strong>transition probabilities</strong> of the player, which define a Markov chain &#40;Chapter 3&#41;. The button <em>Let a random player play 300 rounds</em> replaces the player by a random number generator; against this player, the computer wins only about one third of the rounds.</p>
+<div class="admonition question"><p class="admonition-title">Question 0.7</p><p>Why can no strategy of the computer win more than one third of the rounds against a player who selects each move independently with probability <span class="tex">$\tfrac13$</span>?</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition hint"><p class="admonition-title">Answer</p><p>The move of the random player is independent of the computer&#39;s move, and each move has probability <span class="tex">$\tfrac13$</span>. In each round, the computer therefore wins, draws and loses with probability <span class="tex">$\tfrac13$</span> each, whatever its strategy. The past contains no information about the next move.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="0.10-Randomness-in-music">0.10 Randomness in music</h2>
+<p>The previous sections used randomness to model and to predict. It can also be used to create. Three examples from music follow: a sound produced from random numbers, a composition produced with dice, and a computer that recognises a rāga of Indian classical music with probability.</p>
+<h3 id="0.10.1-A-plucked-string-made-of-random-numbers">0.10.1 A plucked string made of random numbers</h3>
+<p>Karplus and Strong &#40;1983&#41; found a simple method to produce the sound of a plucked string. It starts with a short sequence of random numbers whose length is one period of the tone; for 220 Hz at 22 050 samples per second, about 100 numbers. The sequence is played repeatedly, and at each repetition each number is replaced by the average of itself and its neighbour.</p>
+<p><strong>Caution:</strong> reduce the volume before playing the sound. The initial noise can be loud.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.10.</strong> The Karplus–Strong algorithm. Top left: a burst of random numbers, repeated with the period of the tone &#40;dashed&#41;. Top right: after repeated averaging, a smooth periodic wave. Bottom: the spectrum of the string consists of peaks at the multiples of <span class="tex">$f_0$</span>; the spectrum of the random numbers alone is flat.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.pluck(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>Two operations turn noise into a tone. <strong>Repetition</strong> makes the signal periodic with period <span class="tex">$P$</span>. A periodic signal contains only the frequency <span class="tex">$f_0 &#61; 1/P$</span> and its multiples <span class="tex">$2f_0, 3f_0, \dots$</span>, and the ear hears a tone of pitch <span class="tex">$f_0$</span>. <strong>Averaging</strong> neighbouring values is a low-pass filter: it damps high frequencies faster than low ones. The random start values set the strengths of the frequencies, so each pluck sounds slightly different.</p>
+<h3 id="0.10.2-Mozart&#39;s-musical-dice-game">0.10.2 Mozart&#39;s musical dice game</h3>
+<p>In 1792, Nikolaus Simrock in Berlin printed a <em>Musikalisches Würfelspiel</em> &#40;&quot;musical dice game&quot;&#41; attributed to Wolfgang Amadeus Mozart. It composes waltzes with two dice. For each of the 16 bars, the player rolls two dice and adds the results; the sum, from 2 to 12, selects one of eleven precomposed bars from a table. The bars in Figure 0.11 are played with the plucked string of Section 0.10.1. The sums do not have equal probabilities: a sum of 7 is six times as probable as a sum of 2.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.11.</strong> Mozart&#39;s dice game. Top: the table of the 1792 edition; each number refers to one of 176 printed bars, and the rolled bars are marked. Bottom: how often each row of the table is used.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.waltz(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="0.10.3-Can-probability-recognise-a-rāga?">0.10.3 Can probability recognise a rāga?</h3>
+<p>In Indian classical music, a <strong>rāga</strong> is a melodic framework, defined by its notes, its ascending and descending patterns, a hierarchy of important notes, and characteristic phrases. An experienced listener recognises a rāga after a few phrases. A computer can do the same from note statistics. Chordia and Rae &#40;2007&#41; analysed about 20 hours of recordings of 31 rāgas with statistical classifiers. Counting <strong>how often each note occurs</strong> identified the rāga of a one-minute excerpt in about three cases out of four; adding <strong>which note follows which</strong> increased the accuracy to 97–99 &#37; in their tests. Here the computer uses <strong>Bayes&#39; theorem</strong> &#40;Section 1.1.1&#41;.</p>
+<p>The section uses four similar rāgas. <strong>Bhupali</strong> and <strong>Deshkar</strong> use the same five notes, Sa Re Ga Pa Dha, but with different emphasis and movement. <strong>Shuddh Kalyan</strong> ascends like Bhupali but adds Ma′ and Ni in descent. <strong>Yaman</strong> uses all seven notes. A Markov chain generates the melodies according to the rules of each rāga, and the note statistics come from a long simulation of this chain.</p>
+<p><strong>Four rāgas.</strong> Each rāga has its own probability distribution over the twelve notes of the octave. Listen to each melody and compare the bars.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.12.</strong> The four rāgas: how often each note occurs, with a melody of each.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ragas(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>How the computer decides.</strong> A short phrase is heard note by note. For each note, the computer looks up how often each rāga plays it &#40;Figure 0.12&#41; and multiplies its belief in that rāga by this probability; then it rescales the four beliefs so that they sum to 1.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.13.</strong> Bayes&#39; theorem, one note at a time.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ragaHow(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>The mystery rāga.</strong> The computer selects one of the four rāgas secretly and plays a melody in it. During playback, the bars show its belief after each note. The reader may decide on a rāga before the melody ends and compare this decision with the computer&#39;s.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.14.</strong> A melody in one of the four rāgas, chosen at random. All four start at 25 &#37;.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.mystery(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>A note that occurs in only some rāgas &#40;Ma′ or Ni&#41; is strong evidence: one such note excludes Bhupali and Deshkar. A note that all four rāgas use changes the belief only a little. Note <strong>pairs</strong>, the transition probabilities of a Markov chain, usually decide faster, because the rāgas differ more in their transitions than in their notes.</p>
+<p><strong>The reader plays, the computer listens.</strong> Clicking the notes plays a melody. After each note, the computer gives its estimate. Suitable test phrases are a Deshkar phrase, for example <em>Pa Dha Ṡa Dha Pa · Dha Ga Pa</em>, or a Yaman phrase, for example <em>Ni Re Ga Ma′ Dha Ni Ṡa</em>.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 0.15.</strong> A keyboard of the twelve notes of the octave; Ṡa is Sa one octave higher.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ragaKeys(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition question"><p class="admonition-title">Question 0.8</p><p>Play a melody that belongs to none of the four rāgas, for example a phrase of a Western song. The computer can still become almost certain of one rāga. Why is a probability of 99 &#37; not a guarantee of a correct answer?</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition hint"><p class="admonition-title">Answer</p><p>The computer compares only the four rāgas that it knows; it cannot answer &quot;none of them&quot;. Its probabilities are correct only if its model is correct: one of the four rāgas is played, and the notes follow the estimated frequencies. If these assumptions are false, Bayes&#39; theorem still produces a confident number, but this number describes the model, not the music.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition question"><p class="admonition-title">Question 0.9</p><p>The computer becomes certain of a rāga without any concept of melody or mood. What does it calculate, and why can a single note change its belief completely?</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition hint"><p class="admonition-title">Answer</p><p>For each rāga <span class="tex">$r$</span>, it calculates <span class="tex">$P&#40;r \mid \text&#123;notes&#125;&#41; \propto P&#40;r&#41; \prod_k P&#40;\text&#123;note&#125;_k \mid r&#41;$</span>: the prior probability multiplied by the probability of each note heard &#40;for pairs, <span class="tex">$\prod_k P&#40;\text&#123;note&#125;_k \mid \text&#123;note&#125;_&#123;k-1&#125;, r&#41;$</span>&#41;. If a rāga does not use a note, the probability of this note under that rāga is almost zero, and a single such note multiplies the probability of the rāga by almost zero. A probability calculated from a model describes the model, not necessarily the world.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Outlook">Outlook</h2>
+<p>The course develops the ideas of this chapter in order. Chapter 1 defines probability, random variables and distributions. Chapter 2 shows how a computer generates random numbers with a prescribed distribution. Chapter 3 treats Markov chains, such as the diagrams of Section 0.8. Chapter 4 computes integrals and expectations from random samples, with the error <span class="tex">$\sigma/\sqrt n$</span> of Section 0.7, and Chapter 5 reduces this error. Chapter 6 combines Markov chains and Monte Carlo to sample from distributions that are known only up to a constant.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Exercises:-basic-mathematics">Exercises: basic mathematics</h2>
+<p>The course uses sets, sums, averages, measures of spread, integrals and matrices. The exercises below test these basics. Solve each exercise on paper, then compare with the answer.</p>
+<h3 id="Sets">Sets</h3>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 1.</strong></p>
+
+<p>A die is rolled. <span class="tex">$\Omega &#61; \&#123;1, 2, 3, 4, 5, 6\&#125;$</span>, <span class="tex">$A &#61; \&#123;2, 4, 6\&#125;$</span> and <span class="tex">$B &#61; \&#123;1, 2, 3\&#125;$</span>. Find <span class="tex">$A \cup B$</span>, <span class="tex">$A \cap B$</span>, <span class="tex">$A^c$</span> and <span class="tex">$B \setminus A$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><ul>
+<li><p><span class="tex">$A \cup B &#61; \&#123;1, 2, 3, 4, 6\&#125;$</span> &#40;union: the elements in <span class="tex">$A$</span> or in <span class="tex">$B$</span>&#41;.</p>
+</li>
+<li><p><span class="tex">$A \cap B &#61; \&#123;2\&#125;$</span> &#40;intersection: the elements in <span class="tex">$A$</span> and in <span class="tex">$B$</span>&#41;.</p>
+</li>
+<li><p><span class="tex">$A^c &#61; \&#123;1, 3, 5\&#125;$</span> &#40;complement: the elements of <span class="tex">$\Omega$</span> that are not in <span class="tex">$A$</span>&#41;.</p>
+</li>
+<li><p><span class="tex">$B \setminus A &#61; \&#123;1, 3\&#125;$</span> &#40;difference: the elements of <span class="tex">$B$</span> that are not in <span class="tex">$A$</span>&#41;.</p>
+</li>
+</ul>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 2.</strong></p>
+
+<p>In a group of 30 students, 18 study mathematics, 12 study physics, and 5 study both. How many students study at least one of the two subjects? How many study neither?</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>Let <span class="tex">$M$</span> and <span class="tex">$F$</span> be the sets of students of mathematics and of physics. The sum <span class="tex">$|M| &#43; |F|$</span> counts the 5 students in <span class="tex">$M \cap F$</span> twice. Hence</p>
+<p class="tex">$$|M \cup F| &#61; |M| &#43; |F| - |M \cap F| &#61; 18 &#43; 12 - 5 &#61; 25 .$$</p>
+<p>25 students study at least one subject, and <span class="tex">$30 - 25 &#61; 5$</span> students study neither.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="Sums-and-counting">Sums and counting</h3>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 3.</strong></p>
+
+<p>Calculate <span class="tex">$\sum_&#123;i&#61;1&#125;^&#123;4&#125; &#40;2i &#43; 1&#41;$</span> and <span class="tex">$\sum_&#123;i&#61;1&#125;^&#123;100&#125; i$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>The symbol <span class="tex">$\sum_&#123;i&#61;1&#125;^&#123;n&#125; a_i$</span> means <span class="tex">$a_1 &#43; a_2 &#43; \dots &#43; a_n$</span>.</p>
+<p class="tex">$$\sum_&#123;i&#61;1&#125;^&#123;4&#125; &#40;2i &#43; 1&#41; &#61; 3 &#43; 5 &#43; 7 &#43; 9 &#61; 24 .$$</p>
+<p>For the second sum, write the terms forward and backward and add the two rows: each column gives <span class="tex">$1 &#43; 100 &#61; 101$</span>, and there are 100 columns. Twice the sum is therefore <span class="tex">$100 \cdot 101$</span>, and</p>
+<p class="tex">$$\sum_&#123;i&#61;1&#125;^&#123;100&#125; i &#61; \frac&#123;100 \cdot 101&#125;&#123;2&#125; &#61; 5050 .$$</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 4.</strong></p>
+
+<p>A coin is tossed 3 times. How many different sequences are possible? How many of them contain exactly 2 heads?</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>Each toss has 2 results, so there are <span class="tex">$2 \cdot 2 \cdot 2 &#61; 2^3 &#61; 8$</span> sequences: HHH, HHT, HTH, HTT, THH, THT, TTH, TTT.</p>
+<p>Exactly 2 heads occur in HHT, HTH and THH: 3 sequences. This is the number of ways to select the 2 positions of the heads from 3 positions, the <strong>binomial coefficient</strong></p>
+<p class="tex">$$\binom&#123;3&#125;&#123;2&#125; &#61; \frac&#123;3&#33;&#125;&#123;2&#33;\,1&#33;&#125; &#61; 3, \qquad n&#33; &#61; 1 \cdot 2 \cdots n .$$</p>
+<p>With a fair coin, each sequence has probability <span class="tex">$1/8$</span>, so <span class="tex">$P&#40;\text&#123;2 heads&#125;&#41; &#61; 3/8$</span>.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="Mean,-median-and-mode">Mean, median and mode</h3>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 5.</strong></p>
+
+<p>Find the mean, the median and the mode of the data <span class="tex">$2, 3, 3, 5, 7, 10$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><ul>
+<li><p><strong>Mean</strong> &#40;sum divided by the number of values&#41;: <span class="tex">$\bar x &#61; \dfrac&#123;2 &#43; 3 &#43; 3 &#43; 5 &#43; 7 &#43; 10&#125;&#123;6&#125; &#61; \dfrac&#123;30&#125;&#123;6&#125; &#61; 5$</span>.</p>
+</li>
+<li><p><strong>Median</strong> &#40;middle value of the sorted data&#41;: the number of values is even, so the median is the average of the two middle values, <span class="tex">$\dfrac&#123;3 &#43; 5&#125;&#123;2&#125; &#61; 4$</span>.</p>
+</li>
+<li><p><strong>Mode</strong> &#40;most frequent value&#41;: 3.</p>
+</li>
+</ul>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 6.</strong></p>
+
+<p>In the data of Exercise 5, the value 10 is replaced by 100. Calculate the new mean and median. Which of the two describes the typical value better?</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>The new mean is <span class="tex">$\dfrac&#123;2 &#43; 3 &#43; 3 &#43; 5 &#43; 7 &#43; 100&#125;&#123;6&#125; &#61; \dfrac&#123;120&#125;&#123;6&#125; &#61; 20$</span>. The median does not change: it is still <span class="tex">$\dfrac&#123;3 &#43; 5&#125;&#123;2&#125; &#61; 4$</span>.</p>
+<p>One extreme value moved the mean from 5 to 20, although five of the six values are smaller than 8. The median describes the typical value better: it is <strong>robust</strong> against extreme values, and the mean is not. For skewed distributions, such as incomes or town populations, the median is often the better summary.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 7.</strong></p>
+
+<p>A die is rolled 20 times. The results 1 to 6 occur 3, 4, 2, 5, 3 and 3 times. Calculate the mean.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>Multiply each value by its frequency, add the products, and divide by the number of rolls:</p>
+<p class="tex">$$\bar x &#61; \frac&#123;1 \cdot 3 &#43; 2 \cdot 4 &#43; 3 \cdot 2 &#43; 4 \cdot 5 &#43; 5 \cdot 3 &#43; 6 \cdot 3&#125;&#123;20&#125; &#61; \frac&#123;70&#125;&#123;20&#125; &#61; 3.5 .$$</p>
+<p>Equivalently, <span class="tex">$\bar x &#61; \sum_k k \, h_k$</span>, where <span class="tex">$h_k$</span> is the <strong>relative frequency</strong> of the value <span class="tex">$k$</span> &#40;for example <span class="tex">$h_1 &#61; 3/20$</span>&#41;. If the relative frequencies are replaced by probabilities, this weighted average becomes the <strong>expected value</strong>.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 8.</strong></p>
+
+<p>A game pays 10 € with probability 0.1, 2 € with probability 0.3, and nothing otherwise. What is the expected payment? Is a price of 2 € per game favourable for the player?</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>The expected value is the average of the payments, weighted with their probabilities:</p>
+<p class="tex">$$E&#91;X&#93; &#61; 10 \cdot 0.1 &#43; 2 \cdot 0.3 &#43; 0 \cdot 0.6 &#61; 1.6 \text&#123; €&#125;.$$</p>
+<p>In the long run, the player receives 1.60 € per game on average. A price of 2 € gives an average loss of 0.40 € per game, so the price is not favourable for the player.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="Variance-and-standard-deviation">Variance and standard deviation</h3>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 9.</strong></p>
+
+<p>Calculate the variance and the standard deviation of the data <span class="tex">$2, 4, 4, 4, 5, 5, 7, 9$</span>, first with the divisor <span class="tex">$n$</span> and then with the divisor <span class="tex">$n - 1$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>The mean is <span class="tex">$\bar x &#61; 40 / 8 &#61; 5$</span>. The squared deviations <span class="tex">$&#40;x_i - \bar x&#41;^2$</span> are</p>
+<table><tr><th align="left"><span class="tex">$x_i$</span></th><th align="left">2</th><th align="left">4</th><th align="left">4</th><th align="left">4</th><th align="left">5</th><th align="left">5</th><th align="left">7</th><th align="left">9</th></tr><tr><td align="left"><span class="tex">$&#40;x_i - 5&#41;^2$</span></td><td align="left">9</td><td align="left">1</td><td align="left">1</td><td align="left">1</td><td align="left">0</td><td align="left">0</td><td align="left">4</td><td align="left">16</td></tr></table>
+<p>Their sum is 32. Hence</p>
+<p class="tex">$$\frac&#123;32&#125;&#123;8&#125; &#61; 4, \quad \sqrt 4 &#61; 2 \qquad \text&#123;and&#125; \qquad s^2 &#61; \frac&#123;32&#125;&#123;7&#125; \approx 4.57, \quad s \approx 2.14 .$$</p>
+<p>The divisor <span class="tex">$n$</span> gives the variance of the data themselves. The divisor <span class="tex">$n - 1$</span> gives the estimate of the variance of the population from which the data come &#40;Section 0.7&#41;.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 10.</strong></p>
+
+<p>Data set A is <span class="tex">$4, 5, 6$</span> and data set B is <span class="tex">$0, 5, 10$</span>. Compare their means and standard deviations &#40;divisor <span class="tex">$n - 1$</span>&#41;.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>Both means are 5. The squared deviations are <span class="tex">$1, 0, 1$</span> for A and <span class="tex">$25, 0, 25$</span> for B. Hence</p>
+<p class="tex">$$s_A &#61; \sqrt&#123;\frac&#123;2&#125;&#123;2&#125;&#125; &#61; 1, \qquad s_B &#61; \sqrt&#123;\frac&#123;50&#125;&#123;2&#125;&#125; &#61; 5 .$$</p>
+<p>The two data sets have the same mean but very different spreads. A mean alone does not describe data; a measure of spread is also needed.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="Integrals-as-areas">Integrals as areas</h3>
+<p>The integral <span class="tex">$\int_a^b f&#40;x&#41;\,dx$</span> is the signed area between the graph of <span class="tex">$f$</span> and the <span class="tex">$x$</span>-axis from <span class="tex">$a$</span> to <span class="tex">$b$</span>. An antiderivative of <span class="tex">$x^n$</span> is <span class="tex">$\dfrac&#123;x^&#123;n&#43;1&#125;&#125;&#123;n&#43;1&#125;$</span> &#40;for <span class="tex">$n \neq -1$</span>&#41;.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 11.</strong></p>
+
+<p>Calculate <span class="tex">$\int_0^2 3\,dx$</span> and <span class="tex">$\int_0^2 x\,dx$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p><span class="tex">$\int_0^2 3\,dx &#61; \big&#91;3x\big&#93;_0^2 &#61; 6$</span>, and <span class="tex">$\int_0^2 x\,dx &#61; \big&#91;\tfrac&#123;x^2&#125;&#123;2&#125;\big&#93;_0^2 &#61; 2$</span>.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 12.</strong></p>
+
+<p>Calculate <span class="tex">$\int_0^3 x^2\,dx$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p><span class="tex">$\big&#91;\tfrac&#123;x^3&#125;&#123;3&#125;\big&#93;_0^3 &#61; 9 - 0 &#61; 9$</span>.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 13.</strong></p>
+
+<p>Calculate <span class="tex">$\int_1^4 &#40;2x &#43; 1&#41;\,dx$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p><span class="tex">$\big&#91;x^2 &#43; x\big&#93;_1^4 &#61; &#40;16 &#43; 4&#41; - &#40;1 &#43; 1&#41; &#61; 18$</span>.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 14.</strong></p>
+
+<p>Calculate <span class="tex">$\int_0^2 &#40;3x^2 - 2x &#43; 1&#41;\,dx$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p><span class="tex">$\big&#91;x^3 - x^2 &#43; x\big&#93;_0^2 &#61; &#40;8 - 4 &#43; 2&#41; - 0 &#61; 6$</span>.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 15.</strong></p>
+
+<p>Calculate <span class="tex">$\int_&#123;-1&#125;^&#123;1&#125; x\,dx$</span>. Why is the result 0?</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p><span class="tex">$\big&#91;\tfrac&#123;x^2&#125;&#123;2&#125;\big&#93;_&#123;-1&#125;^&#123;1&#125; &#61; \tfrac12 - \tfrac12 &#61; 0$</span>. In the graph of <span class="tex">$f&#40;x&#41; &#61; x$</span>, the area left of 0 lies below the axis and counts as negative; it cancels the equal area right of 0.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 16.</strong></p>
+
+<p>Calculate <span class="tex">$\int_1^e \frac1x\,dx$</span>. <em>Hint:</em> the rule above does not apply for <span class="tex">$n &#61; -1$</span>; use <span class="tex">$&#40;\ln x&#41;&#39; &#61; \frac1x$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p><span class="tex">$\big&#91;\ln x\big&#93;_1^e &#61; 1 - 0 &#61; 1$</span>.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="Matrices-and-vectors">Matrices and vectors</h3>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 17.</strong></p>
+
+<p>Calculate <span class="tex">$\begin&#123;pmatrix&#125; 1 &amp; 2 \\ 3 &amp; 4 \end&#123;pmatrix&#125; \begin&#123;pmatrix&#125; 5 \\ 6 \end&#123;pmatrix&#125;$</span> and <span class="tex">$\begin&#123;pmatrix&#125; 0.5 &amp; 0.5 \end&#123;pmatrix&#125; \begin&#123;pmatrix&#125; 0.9 &amp; 0.1 \\ 0.5 &amp; 0.5 \end&#123;pmatrix&#125;$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p class="tex">$$\begin&#123;pmatrix&#125; 1 &amp; 2 \\ 3 &amp; 4 \end&#123;pmatrix&#125; \begin&#123;pmatrix&#125; 5 \\ 6 \end&#123;pmatrix&#125; &#61; \begin&#123;pmatrix&#125; 1 \cdot 5 &#43; 2 \cdot 6 \\ 3 \cdot 5 &#43; 4 \cdot 6 \end&#123;pmatrix&#125; &#61; \begin&#123;pmatrix&#125; 17 \\ 39 \end&#123;pmatrix&#125;,$$</p>
+<p class="tex">$$\begin&#123;pmatrix&#125; 0.5 &amp; 0.5 \end&#123;pmatrix&#125; \begin&#123;pmatrix&#125; 0.9 &amp; 0.1 \\ 0.5 &amp; 0.5 \end&#123;pmatrix&#125; &#61; \begin&#123;pmatrix&#125; 0.5 \cdot 0.9 &#43; 0.5 \cdot 0.5 &amp; 0.5 \cdot 0.1 &#43; 0.5 \cdot 0.5 \end&#123;pmatrix&#125; &#61; \begin&#123;pmatrix&#125; 0.7 &amp; 0.3 \end&#123;pmatrix&#125;.$$</p>
+<p>The second product is one step of a Markov chain &#40;Section 3.4&#41;: a row vector of probabilities multiplied by a transition matrix.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Further-reading">Further reading</h2>
+<ul>
+<li><p>J. K. Blitzstein and J. Hwang, <em>Introduction to Probability</em>, 2nd ed., CRC Press, 2019. Free online: <a href="https://projects.iq.harvard.edu/stat110">https://projects.iq.harvard.edu/stat110</a>.</p>
+</li>
+<li><p>D. Kunin et al., <em>Seeing Theory</em>, Brown University: <a href="https://seeing-theory.brown.edu/">https://seeing-theory.brown.edu/</a>, interactive visualisations of probability and statistics.</p>
+</li>
+<li><p>Julia documentation: <a href="https://docs.julialang.org/">https://docs.julialang.org/</a>.</p>
+</li>
+<li><p>Mozart, <em>Musikalisches Würfelspiel</em>, K. 516f, score of the 1792 edition &#40;IMSLP&#41;: <a href="https://imslp.org/wiki/Musikalisches_W&#37;C3&#37;BCrfelspiel,_K.516f_&#40;Mozart,_Wolfgang_Amadeus&#41;">https://imslp.org/wiki/Musikalisches_W&#37;C3&#37;BCrfelspiel,_K.516f_&#40;Mozart,_Wolfgang_Amadeus&#41;</a>.</p>
+</li>
+</ul>
+<h2 id="References">References</h2>
+<ul>
+<li><p>I. F. Sbalzarini and C. Zechner, <em>Stochastic Modeling and Simulation</em>, lecture notes, TU Dresden, Faculty of Computer Science, and Center for Systems Biology Dresden, winter semester 2021/22.</p>
+</li>
+<li><p>W. A. Wagenaar, &quot;Generation of random sequences by human subjects: a critical survey of literature&quot;, <em>Psychological Bulletin</em> 77 &#40;1972&#41; 65–72.</p>
+</li>
+<li><p>M. Bar-Hillel and W. A. Wagenaar, &quot;The perception of randomness&quot;, <em>Advances in Applied Mathematics</em> 12 &#40;1991&#41; 428–454.</p>
+</li>
+<li><p>F. Galton, <em>Natural Inheritance</em>, Macmillan, London, 1889.</p>
+</li>
+<li><p>W. Penney, &quot;Problem 95: Penney-ante&quot;, <em>Journal of Recreational Mathematics</em> 2 &#40;1969&#41; 241.</p>
+</li>
+<li><p>M. Gardner, &quot;Mathematical games: on the paradoxical situations that arise from nontransitive relations&quot;, <em>Scientific American</em> 231&#40;4&#41; &#40;1974&#41; 120–125 &#40;J. H. Conway&#39;s formula, Table 0.1&#41;.</p>
+</li>
+<li><p>L. J. Guibas and A. M. Odlyzko, &quot;String overlaps, pattern matching, and nontransitive games&quot;, <em>Journal of Combinatorial Theory, Series A</em> 30 &#40;1981&#41; 183–208.</p>
+</li>
+<li><p>K. Karplus and A. Strong, &quot;Digital synthesis of plucked-string and drum timbres&quot;, <em>Computer Music Journal</em> 7&#40;2&#41; &#40;1983&#41; 43–55.</p>
+</li>
+<li><p>S. A. Hedges, &quot;Dice music in the eighteenth century&quot;, <em>Music &amp; Letters</em> 59 &#40;1978&#41; 180–187.</p>
+</li>
+<li><p>Bar data of the dice game: transcription of the 1792 edition from the LilyPond community wiki, &quot;Mozart&#39;s Musikalisches Würfelspiel&quot;.</p>
+</li>
+<li><p>P. Chordia and A. Rae, &quot;Raag recognition using pitch-class and pitch-class dyad distributions&quot;, <em>Proceedings of the 8th International Conference on Music Information Retrieval &#40;ISMIR&#41;</em>, Vienna, 2007, 431–436.</p>
+</li>
+<li><p>N. A. Jairazbhoy, <em>The Rāgs of North Indian Music: Their Structure and Evolution</em>, Faber and Faber, London, 1971.</p>
+</li>
+<li><p>Rāga descriptions &#40;scale, āroha, avaroha, vādī, samvādī and characteristic phrases of Bhupali, Deshkar, Shuddh Kalyan and Yaman&#41;: tanarang.com, raag-hindustani.com and Jairazbhoy &#40;1971&#41;. The note weights and the melody generator of Section 0.10.3 are a simplified synthetic model constructed for this course; they are not based on recorded performances.</p>
+</li>
+</ul>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><style>
+.fg{margin:10px 0 6px}
+.fg svg.fig{display:block;max-width:100%;height:auto;background:#fff}
+.fg-cap{font-size:.9rem;color:#333;line-height:1.4;margin:6px 2px 0;max-width:720px}
+.fg-cap p{margin:0}
+.mcw{border:1px solid #e3e3df;border-radius:4px;padding:8px 8px 6px;background:#fff;margin:10px 0}
+.mc-row{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+.mc-row canvas{display:block}
+.mc-bar{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin:4px 0 6px;font:13px system-ui,sans-serif;color:#333}
+.mc-bar button{font:inherit;padding:3px 12px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.mc-bar button.mc-play{min-width:84px;border-color:#4477AA;color:#2a4a6e}
+.mc-bar select{font:inherit;padding:1px 4px;max-width:330px}
+.mc-bar input[type=range]{vertical-align:middle;accent-color:#4477AA}
+.mc-tabs{display:flex;gap:0;margin:0 0 6px;font:13px system-ui,sans-serif}
+.mc-tabs button{font:inherit;padding:5px 14px;border:1px solid #cfcfca;background:#fafaf8;cursor:pointer;margin-right:-1px}
+.mc-tabs button.on{background:#4477AA;border-color:#4477AA;color:#fff}
+.mc-read{font:13.5px/1.5 system-ui,sans-serif;color:#333;min-height:2.9em;margin-top:2px}
+.quiz{border:1px solid #e3e3df;border-radius:4px;padding:10px 14px;margin:14px 0;background:#fdfdfc}
+.quiz-head{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:#AA3377;margin-bottom:4px}
+.quiz-q p{margin:2px 0 6px}
+.quiz-opt{display:flex;gap:10px;align-items:baseline;border:1px solid #e3e3df;border-radius:4px;padding:5px 10px;margin:6px 0;cursor:pointer;background:#fff}
+.quiz-opt:hover{border-color:#4477AA}
+.quiz-opt p,.quiz-fb p{margin:0}
+.quiz-key{font-weight:700;color:#8c8c8c;min-width:1.2em}
+.quiz-opt.right{border-color:#228833;background:#eef6f0}
+.quiz-opt.wrong{border-color:#CC3311;background:#fbf1ee}
+.quiz-fb{border-radius:3px;padding:7px 12px;margin:6px 0 2px;font-size:.95rem}
+.quiz-fb.yes{background:#eef6f0;border-left:3px solid #228833}
+.quiz-fb.no{background:#fbf1ee;border-left:3px solid #CC3311}
+.quiz-num input{font:inherit;padding:3px 8px;border:1px solid #cfcfca;border-radius:3px}
+.quiz-num button{padding:2px 10px;cursor:pointer}
+.pc{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fafaf7;border:1px solid #e0e0da;border-radius:4px;padding:6px 0;min-width:300px;max-width:470px;color:#1b1b1b}
+.pc-head{font:700 .72rem system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#3d4a5c;padding:0 10px 4px}
+.pc-ln{position:relative;padding:0 10px 0 34px;white-space:pre}
+.pc-no{position:absolute;left:8px;color:#a0a09a;z-index:1}
+.pc-ln code{position:relative;z-index:1;font:inherit;background:none;padding:0}
+.mc-col{display:flex;flex-direction:column;gap:4px;width:322px}
+.mc-col canvas{display:block}
+.mc-eq{font:14px/1.6 "Latin Modern Math","STIX Two Math","Cambria Math",Georgia,serif;color:#222;margin:4px 4px 2px;padding:5px 10px;background:#f7f7f4;border-left:3px solid #AA3377}
+.pc.pc-fig{min-width:0;max-width:none;width:322px;box-sizing:border-box;font-size:11.6px;line-height:1.5;padding:5px 0}
+.pc-ln.pc-on{background:#fde9d6}
+.pc-ln.pc-on .pc-no{color:#EE7733;font-weight:700}
+.pc-ln code sub{font-size:.75em}
+.fill{border:1px solid #e3e3df;border-radius:4px;padding:10px 14px;margin:14px 0;background:#fdfdfc}
+.fill .pc{max-width:none}
+.fill select{font:inherit;font-size:.95em;padding:0 2px;border:1px solid #b9b9b3;border-radius:3px;background:#fffbe9}
+.fill select.right{border-color:#228833;background:#eef6f0}
+.fill select.wrong{border-color:#CC3311;background:#fbf1ee}
+.fill-list{margin:4px 0;padding-left:1.4em;line-height:1.9}
+.fill-bar{margin-top:8px;display:flex;gap:10px;align-items:center;font-size:.92rem}
+.fill-bar button{padding:2px 10px;cursor:pointer}
+.mc-log2{font:12.5px/1.5 system-ui,sans-serif;color:#222;background:#fafaf7;border:1px solid #e0e0da;border-left:3px solid #EE7733;border-radius:3px;padding:4px 8px;min-height:2.9em}
+.mc-log2 sub{font-size:.75em}
+.mc-hint{color:#777;font-size:12.5px}
+.tf-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border:1px solid #e3e3df;border-radius:4px;padding:5px 10px;margin:6px 0;background:#fff}
+.tf-row p{margin:0}
+.tf-b button{padding:1px 10px;margin-left:4px;cursor:pointer}
+.tf-fb{grid-column:1/3;font-size:.93rem;color:#333;padding:3px 0 1px}
+.tf-fb::before{content:attr(data-v) " ";font-weight:700}
+.tf-row.right{border-color:#228833;background:#eef6f0}
+.tf-row.wrong{border-color:#CC3311;background:#fbf1ee}
+.gal{margin:6px 0 2px}
+.gal-row{display:grid;grid-template-columns:1fr 110px;gap:2px 10px;align-items:center;border:1px solid #e3e3df;border-radius:4px;padding:4px 10px;margin:4px 0;font:13px system-ui,sans-serif}
+.gal-row select{font:inherit}
+.gal-why{grid-column:1/3;font-size:12.5px;color:#333}
+.gal-why::before{content:"answer: " attr(data-v) " · ";font-weight:700}
+.gal-row.right{border-color:#228833;background:#eef6f0}
+.gal-row.wrong{border-color:#CC3311;background:#fbf1ee}
+.mc-col3{display:flex;flex-direction:column;width:158px;gap:2px}
+.mc-head3{font:700 12px system-ui,sans-serif}
+.mc-log3{font:11.5px/1.45 system-ui,sans-serif;color:#222;min-height:4.4em}
+.mc-log3 sub{font-size:.75em}
+.mc-in-text{font:13px ui-monospace,Menlo,monospace;padding:2px 6px}
+.mc-read sub,.mc-eq sub{font-size:.75em}
+.pluto-docs-binding{display:none}
+pluto-output table td,pluto-output table th{font-family:inherit !important;font-size:.95rem}
+.fg-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start}
+.pl{border:1px solid #e3e3df;border-radius:4px;padding:8px 4px 6px;background:#fff;margin:8px 0}
+.pl-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font:13px system-ui,sans-serif}
+.pl-bar button,.pn-b,.mc-btn{font:13px system-ui,sans-serif;padding:2px 10px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.pl-bar input[type=range]{flex:1;min-width:160px;accent-color:#4477AA}
+.pl-read{font:13px system-ui,sans-serif;color:#333;min-height:1.4em;margin-top:4px}
+.mc-bar input[type=number]{font:13px system-ui,sans-serif;padding:1px 4px;border:1px solid #cfcfca;border-radius:3px;width:4.2em}
+.mc-bar input[type=checkbox]{accent-color:#4477AA}
+.mc-math{font:13px/1.5 system-ui,sans-serif;margin:4px 2px}
+.drawpad button{font:13px system-ui,sans-serif;padding:1px 8px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.admonition.tasks{border-color:#6a4c93;background:#f4f1f8}
+.admonition.tasks>.admonition-title{background:#6a4c93;color:#fff}
+.admonition.situation{border-color:#b0651a;background:#fdf6ee}
+.admonition.situation>.admonition-title{background:#b0651a;color:#fff}
+.mcw.mcw-plain{border:none;padding:0;background:none;margin:4px 0}
+.cq{border:1px solid #e3e3df;border-radius:4px;background:#fdfdfc;margin:10px 0;padding:6px 0 8px}
+.cq-code{font:13.5px/1.7 JuliaMono,ui-monospace,Menlo,Consolas,monospace;background:#fffefa;border-top:1px solid #efeee8;border-bottom:1px solid #efeee8;padding:5px 0;color:#1b1b1b;overflow-x:auto}
+.cq-ln{position:relative;padding:0 12px 0 36px;white-space:pre}
+.cq-no{position:absolute;left:8px;width:18px;text-align:right;color:#b4b4ae;font-size:11.5px}
+.cq-in{font:inherit;padding:0 5px;border:1px solid #b9b9b3;border-radius:3px;background:#fffbe9;color:#1b1b1b;max-width:calc(100% - 4ch)}
+.cq-in:focus{outline:2px solid #4477AA55;border-color:#4477AA}
+.cq-bar{display:flex;gap:10px;align-items:center;padding:7px 12px 0;font:13px system-ui,sans-serif;color:#666}
+.cq-run{font:13px system-ui,sans-serif;padding:2px 12px;border:1px solid #4477AA;color:#2a4a6e;border-radius:3px;background:#fafaf8;cursor:pointer}
+.cq-out{padding:0 12px}
+.cq-out:empty{display:none}
+.cq-out .admonition{margin:8px 0 4px}
+.cq-err{white-space:pre-wrap;margin:0;font:12.5px JuliaMono,ui-monospace,monospace}
+.cq-demo{padding:0}
+.cq-demo .cq-code{border-top:none}
+.cq-demo .cq-bar{padding:5px 12px}
+.cq-res{padding:5px 12px;border-bottom:1px solid #efeee8;font:13px/1.5 JuliaMono,ui-monospace,monospace;color:#333;min-height:1.4em}
+.cq-res pre{margin:0;white-space:pre-wrap;font:inherit;background:none;padding:0}
+.cq-res .fg{margin:0}
+.fill-bar{display:flex;gap:10px;align-items:center;margin-top:8px;font:13px system-ui,sans-serif}
+.fill-bar button{font:13px system-ui,sans-serif;padding:2px 10px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.quiz-fb[hidden]{display:none}
+
+
+.og{border:1px solid #e3e3df;border-radius:6px;padding:12px 14px;margin:10px 0;font-family:system-ui,sans-serif}
+.og-top{display:flex;justify-content:space-between;font-size:14px}
+.og-opts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.og-opts button{padding:5px 10px;border:1px solid #cfcfca;border-radius:4px;background:#fff;cursor:pointer;font:inherit;font-size:13.5px}
+.og-opts button.ok{border-color:#228833;background:#eef6f0}.og-opts button.no{border-color:#CC3311;background:#fbf1ee}
+.og-fb{min-height:1.6em;font-weight:600;font-size:14px;margin-bottom:6px}
+
+
+.pc-ln{position:relative;padding:0 10px 0 34px;white-space:pre}
+.pc-no{position:absolute;left:8px;color:#a0a09a;z-index:1}
+.pc-ln code{position:relative;z-index:1;font:inherit;background:none;padding:0}
+.pc-mark{position:absolute;left:0;right:0;top:0;bottom:0;background:#e3ecf8;border-left:3px solid #4477AA;z-index:0}
+
+
+.admonition.notation{border-color:#1f5aa6;background:#f3f6fb}
+ol.rvq li{margin:3px 0}
+ol.rvq li span{display:inline-block;min-width:390px}
+.rk-keys{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.rk-key{font:inherit;min-width:46px;padding:10px 4px;font-size:14px;border:1px solid #bbb;border-radius:6px;background:#fbfaf6;cursor:pointer}
+.rk-black{background:#3a3a3a;color:#fff;border-color:#3a3a3a}
+.pg-coins{display:flex;flex-wrap:wrap;gap:3px;min-height:34px;padding:6px;border:1px solid #e3e3df;border-radius:4px;background:#fafaf7;margin:6px 0}
+.pg-coin{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:600 13px ui-monospace,monospace;border:2px solid #999;background:#fff}
+.pg-coin.h{background:#e8c547}
+.mc-bar button.on{background:#1f5aa6;color:#fff;border-color:#1f5aa6}
+.cs-in{width:100%;max-width:680px;font:14px ui-monospace,monospace;padding:6px;box-sizing:border-box}
+.drawpad button.on{background:#1f5aa6;color:#fff;border-color:#1f5aa6}
+
+
+
+.mc-form{width:204px;box-sizing:border-box;padding:2px 4px;font:12px/1.55 system-ui,sans-serif;color:#222}
+.mc-form sub{font-size:.75em}
+.mc-keys{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 2px 2px;font:12px system-ui,sans-serif;color:#333}
+.mc-key{display:inline-flex;align-items:center;gap:6px}
+.mc-key-line{display:inline-block;width:22px;border-top:2.5px solid #888}
+.mc-side{width:330px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.mc-side-h{font:700 13px system-ui,sans-serif}
+.mc-log{font:12.5px/1.5 system-ui,sans-serif;color:#222;min-height:4.6em}
+.mc-log sub{font-size:.75em}
+.mc-x{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px}
+.cq-head{font:700 .72rem system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#3d4a5c;margin:0 0 4px}
+.cq-note{font:12.5px system-ui,sans-serif;color:#555;margin-left:8px}
+@media (prefers-color-scheme: dark) {
+	.mcw,.quiz,.fill,.cq{color-scheme:light;color:#222;--pluto-output-color:#222;--pluto-output-h-color:#222;--black:#222;--white:#fff}
+	.mcw,.quiz,.fill{background:#fbfbf9;border-color:#4a4a4a}
+	.mcw.mcw-plain{background:#fbfbf9;border:1px solid #4a4a4a;padding:6px 8px}
+	.mcw a,.quiz a,.fill a{color:#2a4a6e}
+	.mcw svg,.mcw canvas,.mcw img{filter:none !important}
+	mjx-container [fill="#4477AA" i]{fill:#7EA6D9;stroke:#7EA6D9}
+	mjx-container [fill="#228833" i]{fill:#5DBB6E;stroke:#5DBB6E}
+	mjx-container [fill="#EE7733" i]{fill:#F39A5B;stroke:#F39A5B}
+	mjx-container [fill="#AA3377" i]{fill:#D9709F;stroke:#D9709F}
+	mjx-container [fill="#009988" i]{fill:#3CC0B0;stroke:#3CC0B0}
+	mjx-container [fill="#CC3311" i]{fill:#EE6650;stroke:#EE6650}
+	mjx-container [fill="#999999" i]{fill:#B0B0B0;stroke:#B0B0B0}
+	mjx-container [fill="#1f5aa6" i]{fill:#7EA6D9;stroke:#7EA6D9}
+	mjx-container [fill="#2f7d55" i]{fill:#5DBB6E;stroke:#5DBB6E}
+	mjx-container [fill="#6a4c93" i]{fill:#A88BD6;stroke:#A88BD6}
+	mjx-container [fill="#d9730d" i]{fill:#F39A5B;stroke:#F39A5B}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#4477AA" i]{fill:#4477AA;stroke:#4477AA}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#228833" i]{fill:#228833;stroke:#228833}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#EE7733" i]{fill:#EE7733;stroke:#EE7733}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#AA3377" i]{fill:#AA3377;stroke:#AA3377}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#009988" i]{fill:#009988;stroke:#009988}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#CC3311" i]{fill:#CC3311;stroke:#CC3311}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#999999" i]{fill:#999999;stroke:#999999}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#1f5aa6" i]{fill:#1f5aa6;stroke:#1f5aa6}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#2f7d55" i]{fill:#2f7d55;stroke:#2f7d55}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#6a4c93" i]{fill:#6a4c93;stroke:#6a4c93}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#d9730d" i]{fill:#d9730d;stroke:#d9730d}
+}
+</style></div></pluto-output></pluto-cell>
+</pluto-notebook>
+<nav class="pn"><a class="pn-next" href="chapter-1.html">Chapter 1: Random Variables and Distributions →</a></nav>
+</main>
+<footer class="cf"><p>Following the lecture notes <i>Stochastic Modeling and Simulation</i> by I. F. Sbalzarini and C. Zechner, Technische Universität Dresden.</p></footer>
+</body></html>

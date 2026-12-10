@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2: Random Variate Generation | Stochastic Modeling and Simulation</title>
+<meta name="robots" content="noarchive">
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../assets/pluto/editor.c7bb3e0f.css">
+<link rel="stylesheet" href="../assets/pluto/editor.9a2507c4.css">
+<link rel="stylesheet" href="../assets/pluto/editor.f6933b66.css">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/theme.js"></script>
+<script>window.MathJax = { options: { ignoreHtmlClass: "no-MαθJax", processHtmlClass: "tex" }, tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], tags: "none" }, svg: { fontCache: "global" } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+<script src="../assets/mc-chapter-2.js"></script>
+<script defer src="../assets/runtime.js"></script>
+</head>
+<body class="course-chapter no-MαθJax">
+<header class="cb"><div class="cb-in">
+<a class="cb-home" href="../index.html">Stochastic Modeling and Simulation</a>
+<nav class="cb-nav"><a href="chapter-1.html" title="Chapter 1: Random Variables and Distributions">← Previous</a><details class="cb-menu"><summary>Chapter 2 ▾</summary><ul><li><a href="chapter-0.html">Chapter 0: Introduction</a></li><li><a href="chapter-1.html">Chapter 1: Random Variables and Distributions</a></li><li><span class="cur" aria-current="page">Chapter 2: Random Variate Generation</span></li><li><a href="chapter-3.html">Chapter 3: Discrete-Time Markov Chains</a></li><li><a href="chapter-4.html">Chapter 4: Monte Carlo Methods</a></li><li><a href="chapter-5.html">Chapter 5: Variance Reduction</a></li><li><a href="chapter-6.html">Chapter 6: Markov Chain Monte Carlo and the Gibbs Sampler</a></li><li><a href="chapter-7.html">Chapter 7: The Metropolis–Hastings Algorithm</a></li></ul></details><a href="chapter-3.html" title="Chapter 3: Discrete-Time Markov Chains">Next →</a><button class="theme-switch" type="button"></button></nav>
+</div></header>
+<p class="narrow-note">These chapters are designed for a computer screen. On a phone the figures are reduced in size; a larger screen is recommended.</p>
+<main class="nb"><pluto-notebook>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h1 id="Chapter-2:-Random-Variate-Generation">Chapter 2: Random Variate Generation</h1>
+<p><em>Stochastic Modeling and Simulation</em></p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><script type="text/pluto">
+	
+// Load the library for consistent smooth scrolling
+const {default: scrollIntoView} = await import("data:text/javascript;base64,dmFyIFE9ZT0+Im9iamVjdCI9PXR5cGVvZiBlJiZudWxsIT1lJiYxPT09ZS5ub2RlVHlwZSxVPShlLHQpPT4oIXR8fCJoaWRkZW4iIT09ZSkmJiJ2aXNpYmxlIiE9PWUmJiJjbGlwIiE9PWUsQT0oZSx0KT0+e2lmKGUuY2xpZW50SGVpZ2h0PGUuc2Nyb2xsSGVpZ2h0fHxlLmNsaWVudFdpZHRoPGUuc2Nyb2xsV2lkdGgpe2xldCBsPWdldENvbXB1dGVkU3R5bGUoZSxudWxsKTtyZXR1cm4gVShsLm92ZXJmbG93WSx0KXx8VShsLm92ZXJmbG93WCx0KXx8KGU9PntsZXQgdD0oZT0+e2lmKCFlLm93bmVyRG9jdW1lbnR8fCFlLm93bmVyRG9jdW1lbnQuZGVmYXVsdFZpZXcpcmV0dXJuIG51bGw7dHJ5e3JldHVybiBlLm93bmVyRG9jdW1lbnQuZGVmYXVsdFZpZXcuZnJhbWVFbGVtZW50fWNhdGNoe3JldHVybiBudWxsfX0pKGUpO3JldHVybiEhdCYmKHQuY2xpZW50SGVpZ2h0PGUuc2Nyb2xsSGVpZ2h0fHx0LmNsaWVudFdpZHRoPGUuc2Nyb2xsV2lkdGgpfSkoZSl9cmV0dXJuITF9LFg9KGUsdCxsLG8sbixyLGkscyk9PnI8ZSYmaT50fHxyPmUmJmk8dD8wOnI8PWUmJnM8PWx8fGk+PXQmJnM+PWw/ci1lLW86aT50JiZzPGx8fHI8ZSYmcz5sP2ktdCtuOjAsJD1lPT5lLnBhcmVudEVsZW1lbnQ/PyhlLmdldFJvb3ROb2RlKCkuaG9zdHx8bnVsbCksdHQ9KGUsdCk9Pnt2YXIgbCxvLG4scjtpZih0eXBlb2YgZG9jdW1lbnQ+InUiKXJldHVybltdO2xldHtzY3JvbGxNb2RlOmksYmxvY2s6cyxpbmxpbmU6YSxib3VuZGFyeTpoLHNraXBPdmVyZmxvd0hpZGRlbkVsZW1lbnRzOnV9PXQsZz0iZnVuY3Rpb24iPT10eXBlb2YgaD9oOmU9PmUhPT1oO2lmKCFRKGUpKXRocm93IFR5cGVFcnJvcigiSW52YWxpZCB0YXJnZXQiKTtsZXQgdj1kb2N1bWVudC5zY3JvbGxpbmdFbGVtZW50fHxkb2N1bWVudC5kb2N1bWVudEVsZW1lbnQsbT1bXSx3PWU7Zm9yKDtRKHcpJiZnKHcpOyl7aWYoKHc9JCh3KSk9PT12KXttLnB1c2godyk7YnJlYWt9bnVsbCE9dyYmdz09PWRvY3VtZW50LmJvZHkmJkEodykmJiFBKGRvY3VtZW50LmRvY3VtZW50RWxlbWVudCl8fG51bGwhPXcmJkEodyx1KSYmbS5wdXNoKHcpfWxldCBXPW51bGwhPShvPW51bGw9PShsPXdpbmRvdy52aXN1YWxWaWV3cG9ydCk/dm9pZCAwOmwud2lkdGgpP286aW5uZXJXaWR0aCxIPW51bGwhPShyPW51bGw9PShuPXdpbmRvdy52aXN1YWxWaWV3cG9ydCk/dm9pZCAwOm4uaGVpZ2h0KT9yOmlubmVySGVpZ2h0LHtzY3JvbGxYOl8sc2Nyb2xsWTp4fT13aW5kb3cse2hlaWdodDpFLHdpZHRoOlQsdG9wOk4scmlnaHQ6TCxib3R0b206WSxsZWZ0OkN9PWUuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCksUj0ic3RhcnQiPT09c3x8Im5lYXJlc3QiPT09cz9OOiJlbmQiPT09cz9ZOk4rRS8yLFY9ImNlbnRlciI9PT1hP0MrVC8yOiJlbmQiPT09YT9MOkMsQj1bXTtmb3IobGV0IEQ9MDtEPG0ubGVuZ3RoO0QrKyl7bGV0IE89bVtEXSx7aGVpZ2h0Omosd2lkdGg6SSx0b3A6UyxyaWdodDpxLGJvdHRvbTp6LGxlZnQ6Rn09Ty5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTtpZigiaWYtbmVlZGVkIj09PWkmJk4+PTAmJkM+PTAmJlk8PUgmJkw8PVcmJk4+PVMmJlk8PXomJkM+PUYmJkw8PXEpYnJlYWs7bGV0IEc9Z2V0Q29tcHV0ZWRTdHlsZShPKSxKPXBhcnNlSW50KEcuYm9yZGVyTGVmdFdpZHRoLDEwKSxLPXBhcnNlSW50KEcuYm9yZGVyVG9wV2lkdGgsMTApLFA9cGFyc2VJbnQoRy5ib3JkZXJSaWdodFdpZHRoLDEwKSxaPXBhcnNlSW50KEcuYm9yZGVyQm90dG9tV2lkdGgsMTApLGVlPTAsZXQ9MCxlbD0ib2Zmc2V0V2lkdGgiaW4gTz9PLm9mZnNldFdpZHRoLU8uY2xpZW50V2lkdGgtSi1QOjAsZW89Im9mZnNldEhlaWdodCJpbiBPP08ub2Zmc2V0SGVpZ2h0LU8uY2xpZW50SGVpZ2h0LUstWjowLGVuPSJvZmZzZXRXaWR0aCJpbiBPPzA9PT1PLm9mZnNldFdpZHRoPzA6SS9PLm9mZnNldFdpZHRoOjAsZXI9Im9mZnNldEhlaWdodCJpbiBPPzA9PT1PLm9mZnNldEhlaWdodD8wOmovTy5vZmZzZXRIZWlnaHQ6MDtpZih2PT09TyllZT0ic3RhcnQiPT09cz9SOiJlbmQiPT09cz9SLUg6Im5lYXJlc3QiPT09cz9YKHgseCtILEgsSyxaLHgrUix4K1IrRSxFKTpSLUgvMixldD0ic3RhcnQiPT09YT9WOiJjZW50ZXIiPT09YT9WLVcvMjoiZW5kIj09PWE/Vi1XOlgoXyxfK1csVyxKLFAsXytWLF8rVitULFQpLGVlPU1hdGgubWF4KDAsZWUreCksZXQ9TWF0aC5tYXgoMCxldCtfKTtlbHNle2VlPSJzdGFydCI9PT1zP1ItUy1LOiJlbmQiPT09cz9SLXorWitlbzoibmVhcmVzdCI9PT1zP1goUyx6LGosSyxaK2VvLFIsUitFLEUpOlItKFMrai8yKStlby8yLGV0PSJzdGFydCI9PT1hP1YtRi1KOiJjZW50ZXIiPT09YT9WLShGK0kvMikrZWwvMjoiZW5kIj09PWE/Vi1xK1ArZWw6WChGLHEsSSxKLFArZWwsVixWK1QsVCk7bGV0e3Njcm9sbExlZnQ6ZWksc2Nyb2xsVG9wOmVkfT1PO2VlPU1hdGgubWF4KDAsTWF0aC5taW4oZWQrZWUvZXIsTy5zY3JvbGxIZWlnaHQtai9lcitlbykpLGV0PU1hdGgubWF4KDAsTWF0aC5taW4oZWkrZXQvZW4sTy5zY3JvbGxXaWR0aC1JL2VuK2VsKSksUis9ZWQtZWUsVis9ZWktZXR9Qi5wdXNoKHtlbDpPLHRvcDplZSxsZWZ0OmV0fSl9cmV0dXJuIEJ9LGY9ZT0+e3ZhciB0O3JldHVybiExPT09ZT97YmxvY2s6ImVuZCIsaW5saW5lOiJuZWFyZXN0In06KHQ9ZSk9PT1PYmplY3QodCkmJjAhPT1PYmplY3Qua2V5cyh0KS5sZW5ndGg/ZTp7YmxvY2s6InN0YXJ0IixpbmxpbmU6Im5lYXJlc3QifX07ZnVuY3Rpb24gYyhlLHQpe3ZhciBsO2lmKCFlLmlzQ29ubmVjdGVkfHwhKGU9PntsZXQgdD1lO2Zvcig7dCYmdC5wYXJlbnROb2RlOyl7aWYodC5wYXJlbnROb2RlPT09ZG9jdW1lbnQpcmV0dXJuITA7dD10LnBhcmVudE5vZGUgaW5zdGFuY2VvZiBTaGFkb3dSb290P3QucGFyZW50Tm9kZS5ob3N0OnQucGFyZW50Tm9kZX1yZXR1cm4hMX0pKGUpKXJldHVybjtpZigib2JqZWN0Ij09dHlwZW9mKGw9dCkmJiJmdW5jdGlvbiI9PXR5cGVvZiBsLmJlaGF2aW9yKXJldHVybiB0LmJlaGF2aW9yKHR0KGUsdCkpO2xldCBvPSJib29sZWFuIj09dHlwZW9mIHR8fG51bGw9PXQ/dm9pZCAwOnQuYmVoYXZpb3I7Zm9yKGxldHtlbDpuLHRvcDpyLGxlZnQ6aX1vZiB0dChlLGYodCkpKW4uc2Nyb2xsKHt0b3A6cixsZWZ0OmksYmVoYXZpb3I6b30pfXZhciBkLHA9KCk9PihkfHwoZD0icGVyZm9ybWFuY2UiaW4gd2luZG93P3BlcmZvcm1hbmNlLm5vdy5iaW5kKHBlcmZvcm1hbmNlKTpEYXRlLm5vdyksZCgpKTtmdW5jdGlvbiBiKGUpe2xldCB0PU1hdGgubWluKChwKCktZS5zdGFydFRpbWUpL2UuZHVyYXRpb24sMSksbD1lLmVhc2UodCksbz1lLnN0YXJ0WCsoZS54LWUuc3RhcnRYKSpsLG49ZS5zdGFydFkrKGUueS1lLnN0YXJ0WSkqbDtlLm1ldGhvZChvLG4sdCxsKSxvIT09ZS54fHxuIT09ZS55P3JlcXVlc3RBbmltYXRpb25GcmFtZSgoKT0+YihlKSk6ZS5jYigpfWZ1bmN0aW9uIHkoZSx0LGwpe2xldCBvPWFyZ3VtZW50cy5sZW5ndGg+MyYmdm9pZCAwIT09YXJndW1lbnRzWzNdP2FyZ3VtZW50c1szXTo2MDAsbj1hcmd1bWVudHMubGVuZ3RoPjQmJnZvaWQgMCE9PWFyZ3VtZW50c1s0XT9hcmd1bWVudHNbNF06ZT0+MSstLWUqZSplKmUqZSxyPWFyZ3VtZW50cy5sZW5ndGg+NT9hcmd1bWVudHNbNV06dm9pZCAwLGk9YXJndW1lbnRzLmxlbmd0aD42P2FyZ3VtZW50c1s2XTp2b2lkIDAscz1lLnNjcm9sbExlZnQsYT1lLnNjcm9sbFRvcDtiKHtzY3JvbGxhYmxlOmUsbWV0aG9kKHQsbCxvLG4pe2xldCByPU1hdGguY2VpbCh0KSxzPU1hdGguY2VpbChsKTtlLnNjcm9sbExlZnQ9cixlLnNjcm9sbFRvcD1zLGk/Lih7dGFyZ2V0OmUsZWxhcHNlZDpvLHZhbHVlOm4sbGVmdDpyLHRvcDpzfSl9LHN0YXJ0VGltZTpwKCksc3RhcnRYOnMsc3RhcnRZOmEseDp0LHk6bCxkdXJhdGlvbjpvLGVhc2U6bixjYjpyfSl9dmFyIE09ZT0+ZSYmIWUuYmVoYXZpb3J8fCJzbW9vdGgiPT09ZS5iZWhhdmlvcixrPWZ1bmN0aW9uKGUsdCl7bGV0IGw9dHx8e307cmV0dXJuIE0obCk/YyhlLHtibG9jazpsLmJsb2NrLGlubGluZTpsLmlubGluZSxzY3JvbGxNb2RlOmwuc2Nyb2xsTW9kZSxib3VuZGFyeTpsLmJvdW5kYXJ5LHNraXBPdmVyZmxvd0hpZGRlbkVsZW1lbnRzOmwuc2tpcE92ZXJmbG93SGlkZGVuRWxlbWVudHMsYmVoYXZpb3I6ZT0+UHJvbWlzZS5hbGwoZS5yZWR1Y2UoKGUsdCk9PntsZXR7ZWw6byxsZWZ0Om4sdG9wOnJ9PXQsaT1vLnNjcm9sbExlZnQscz1vLnNjcm9sbFRvcDtyZXR1cm4gaT09PW4mJnM9PT1yP2U6Wy4uLmUsbmV3IFByb21pc2UoZT0+eShvLG4scixsLmR1cmF0aW9uLGwuZWFzZSwoKT0+ZSh7ZWw6byxsZWZ0OltpLG5dLHRvcDpbcyxyXX0pLGwub25TY3JvbGxDaGFuZ2UpKV19LFtdKSl9KTpQcm9taXNlLnJlc29sdmUoYyhlLHQpKX07ZXhwb3J0e2sgYXMgZGVmYXVsdH07")
+
+const indent = true
+const aside = true
+const title_text = "Contents"
+const include_definitions = false
+
+
+const tocNode = html`<nav class="plutoui-toc">
+	<header>
+	 <span class="toc-toggle open-toc"></span>
+	 <span class="toc-toggle closed-toc"></span>
+	 ${title_text}
+	</header>
+	<section></section>
+</nav>`
+
+tocNode.classList.toggle("aside", aside)
+tocNode.classList.toggle("indent", indent)
+
+
+const getParentCell = el => el.closest("pluto-cell")
+
+const getHeaders = () => {
+	const depth = Math.max(1, Math.min(6, 2)) // should be in range 1:6
+	const range = Array.from({length: depth}, (x, i) => i+1) // [1, ..., depth]
+	
+	const selector = [
+		...(include_definitions ? [
+			`pluto-notebook pluto-cell .pluto-docs-binding`, 
+			`pluto-notebook pluto-cell assignee:not(:empty)`, 
+		] : []),
+		...range.map(i => `pluto-notebook pluto-cell h${i}`)
+	].join(",")
+	return Array.from(document.querySelectorAll(selector)).filter(el => 
+		// exclude headers inside of a pluto-docs-binding block
+		!(el.nodeName.startsWith("H") && el.closest(".pluto-docs-binding")) && !el.classList.contains("no-toc")
+	)
+}
+
+
+const document_click_handler = (event) => {
+	const path = (event.path || event.composedPath())
+	const toc = path.find(elem => elem?.classList?.contains?.("toc-toggle"))
+	if (toc) {
+		event.stopImmediatePropagation()
+		toc.closest(".plutoui-toc").classList.toggle("hide")
+	}
+}
+
+document.addEventListener("click", document_click_handler)
+
+
+const header_to_index_entry_map = new Map()
+const currently_highlighted_set = new Set()
+
+const last_toc_element_click_time = { current: 0 }
+
+const intersection_callback = (ixs) => {
+	let on_top = ixs.filter(ix => ix.intersectionRatio > 0 && ix.intersectionRect.y < ix.rootBounds.height / 2)
+	if(on_top.length > 0){
+		currently_highlighted_set.forEach(a => a.classList.remove("in-view"))
+		currently_highlighted_set.clear()
+		on_top.slice(0,1).forEach(i => {
+			let div = header_to_index_entry_map.get(i.target)
+			div.classList.add("in-view")
+			currently_highlighted_set.add(div)
+			
+			/// scroll into view
+			/*
+			const toc_height = tocNode.offsetHeight
+			const div_pos = div.offsetTop
+			const div_height = div.offsetHeight
+			const current_scroll = tocNode.scrollTop
+			const header_height = tocNode.querySelector("header").offsetHeight
+			
+			const scroll_to_top = div_pos - header_height
+			const scroll_to_bottom = div_pos + div_height - toc_height
+			
+			// if we set a scrollTop, then the browser will stop any currently ongoing smoothscroll animation. So let's only do this if you are not currently in a smoothscroll.
+			if(Date.now() - last_toc_element_click_time.current >= 2000)
+				if(current_scroll < scroll_to_bottom){
+					tocNode.scrollTop = scroll_to_bottom
+				} else if(current_scroll > scroll_to_top){
+					tocNode.scrollTop = scroll_to_top
+				}
+			*/
+		})
+	}
+}
+let intersection_observer_1 = new IntersectionObserver(intersection_callback, {
+	root: null, // i.e. the viewport
+  	threshold: 1,
+	rootMargin: "-15px", // slightly smaller than the viewport
+	// delay: 100,
+})
+let intersection_observer_2 = new IntersectionObserver(intersection_callback, {
+	root: null, // i.e. the viewport
+  	threshold: 1,
+	rootMargin: "15px", // slightly larger than the viewport
+	// delay: 100,
+})
+
+const render = (elements) => {
+	header_to_index_entry_map.clear()
+	currently_highlighted_set.clear()
+	intersection_observer_1.disconnect()
+	intersection_observer_2.disconnect()
+
+		let last_level = `H1`
+	return html`${elements.map(h => {
+	const parent_cell = getParentCell(h)
+
+		let [className, title_el] = h.matches(`.pluto-docs-binding`) ? ["pluto-docs-binding-el", h.firstElementChild] : [h.nodeName, h]
+
+	const id = title_el.matches("assignee") ?
+		title_el.innerText.replace(/^const /, "") :
+		title_el.id ?
+		title_el.id :
+		parent_cell.id
+	
+	const inner_html = title_el.innerHTML
+		
+	const a = html`<a 
+		class="${className}" 
+		title="${title_el.innerText}"
+		href="#${id}"
+	>${inner_html}</a>`
+	/* a.onmouseover=()=>{
+		parent_cell.firstElementChild.classList.add(
+			'highlight-pluto-cell-shoulder'
+		)
+	}
+	a.onmouseout=() => {
+		parent_cell.firstElementChild.classList.remove(
+			'highlight-pluto-cell-shoulder'
+		)
+	} */
+		
+		
+	a.onclick=(e) => {
+		e.preventDefault();
+		history.replaceState(null, null, a.href)
+		last_toc_element_click_time.current = Date.now()
+		scrollIntoView(h, {
+			behavior: 'smooth', 
+			block: 'start',
+		}).then(() => 
+			// sometimes it doesn't scroll to the right place
+			// solution: try a second time!
+			scrollIntoView(h, {
+				behavior: 'smooth', 
+				block: 'start',
+			})
+	   )
+	}
+	   
+	// Remove any `id` attributes recursively, because they may interfere with linking-to-id using `#`
+	const removeIdAttributes = (el) => {
+		if (el && el.nodeType === 1) { // Element node
+			if (el.hasAttribute?.("id")) el.removeAttribute?.("id")
+			el.childNodes.forEach(removeIdAttributes)
+		}
+	}
+	removeIdAttributes(a)
+
+	// Remove Click-To-Copy-Header-ID feature
+	a.querySelectorAll("pluto-header-id-copy-wrapper").forEach(el => el.remove())
+
+	const row =  html`<div class="toc-row ${className} after-${last_level}">${a}</div>`
+		intersection_observer_1.observe(title_el)
+		intersection_observer_2.observe(title_el)
+		header_to_index_entry_map.set(title_el, row)
+
+	if(className.startsWith("H"))
+		last_level = className
+		
+	return row
+})}`
+}
+
+const invalidated = { current: false }
+
+const updateCallback = () => {
+	if (!invalidated.current) {
+		tocNode.querySelector("section").replaceWith(
+			html`<section>${render(getHeaders())}</section>`
+		)
+	}
+}
+updateCallback()
+setTimeout(updateCallback, 100)
+setTimeout(updateCallback, 1000)
+setTimeout(updateCallback, 5000)
+
+const notebook = document.querySelector("pluto-notebook")
+
+
+// We have a mutationobserver for each cell:
+const mut_observers = {
+	current: [],
+}
+
+const createCellObservers = () => {
+	mut_observers.current.forEach((o) => o.disconnect())
+	mut_observers.current = Array.from(notebook.querySelectorAll("pluto-cell")).map(el => {
+		const o = new MutationObserver(updateCallback)
+		o.observe(el, {attributeFilter: ["class"]})
+		return o
+	})
+}
+createCellObservers()
+
+// And one for the notebook's child list, which updates our cell observers:
+const notebookObserver = new MutationObserver(() => {
+	updateCallback()
+	createCellObservers()
+})
+notebookObserver.observe(notebook, {childList: true})
+
+// And finally, an observer for the document.body classList, to make sure that the toc also works when it is loaded during notebook initialization
+const bodyClassObserver = new MutationObserver(updateCallback)
+bodyClassObserver.observe(document.body, {attributeFilter: ["class"]})
+
+// Hide/show the ToC when the screen gets small
+let match_listener = () => {
+	const small = (tocNode.closest("pluto-editor") ?? document.body).scrollWidth < 1000
+	tocNode.classList.toggle("smallscreen", small)
+	tocNode.classList.toggle("hide", small)
+}
+for(let s of [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000]) {
+	let m = matchMedia(`(max-width: ${s}px)`)
+	m.addListener(match_listener)
+	invalidation.then(() => m.removeListener(match_listener))
+}
+match_listener()
+
+invalidation.then(() => {
+	invalidated.current = true
+	intersection_observer_1.disconnect()
+	intersection_observer_2.disconnect()
+	notebookObserver.disconnect()
+	bodyClassObserver.disconnect()
+	mut_observers.current.forEach((o) => o.disconnect())
+	document.removeEventListener("click", document_click_handler)
+})
+
+return tocNode
+</script>
+<style>
+@media not print {
+
+.plutoui-toc {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Cantarell, "Apple Color Emoji",
+		"Segoe UI Emoji", "Segoe UI Symbol", system-ui, sans-serif;
+	--main-bg-color: #fafafa;
+	--pluto-output-color: hsl(0, 0%, 36%);
+	--pluto-output-h-color: hsl(0, 0%, 21%);
+	--sidebar-li-active-bg: rgb(235, 235, 235);
+	--icon-filter: unset;
+}
+
+@media (prefers-color-scheme: dark) {
+	.plutoui-toc {
+		--main-bg-color: #303030;
+		--pluto-output-color: hsl(0, 0%, 90%);
+		--pluto-output-h-color: hsl(0, 0%, 97%);
+		--sidebar-li-active-bg: rgb(82, 82, 82);
+		--icon-filter: invert(1);
+	}
+}
+
+.plutoui-toc.aside {
+	color: var(--pluto-output-color);
+	position: fixed;
+	right: 1rem;
+	top: 5rem;
+	width: min(80vw, 300px);
+	padding: 0.5rem;
+	padding-top: 0em;
+	
+	border-radius: 10px;
+	max-height: calc(100vh - 5rem - 90px);
+	overflow: auto;
+	z-index: 40;
+	background-color: var(--main-bg-color);
+	transition: transform 300ms cubic-bezier(0.18, 0.89, 0.45, 1.12);
+}
+
+.plutoui-toc.smallscreen:not(.hide) {
+	box-shadow: 0 0 11px 0px #00000010;
+}
+
+.plutoui-toc.aside.hide {
+	transform: translateX(calc(100% - 28px));
+	color: transparent;
+}
+.plutoui-toc.aside.hide section {
+	display: none;
+}
+.plutoui-toc.aside.hide header {
+	margin-bottom: 0em;
+	padding-bottom: 0em;
+	border-bottom: none;
+}
+}  
+.plutoui-toc.aside.hide .open-toc,
+.plutoui-toc.aside:not(.hide) .closed-toc,
+.plutoui-toc:not(.aside) .closed-toc {
+	display: none;
+}
+
+@media (prefers-reduced-motion) {
+  .plutoui-toc.aside {
+	transition-duration: 0s;
+  }
+}
+
+.toc-toggle {
+	cursor: pointer;
+    padding: 1em;
+    margin: -1em;
+    margin-right: -0.7em;
+    line-height: 1em;
+    display: flex;
+}
+
+.toc-toggle::before {
+    content: "";
+    display: inline-block;
+    height: 1em;
+    width: 1em;
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/list-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LW88L3RpdGxlPjxsaW5lIHgxPSIxNjAiIHkxPSIxNDQiIHgyPSI0NDgiIHkyPSIxNDQiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGxpbmUgeDE9IjE2MCIgeTE9IjI1NiIgeDI9IjQ0OCIgeTI9IjI1NiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48bGluZSB4MT0iMTYwIiB5MT0iMzY4IiB4Mj0iNDQ4IiB5Mj0iMzY4IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjxjaXJjbGUgY3g9IjgwIiBjeT0iMTQ0IiByPSIxNiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjI1NiIgcj0iMTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGNpcmNsZSBjeD0iODAiIGN5PSIzNjgiIHI9IjE2IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjwvc3ZnPg==");
+    background-size: 1em;
+	filter: var(--icon-filter);
+}
+
+.aside .toc-toggle.open-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-forward-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI2OCAxMTIgNDEyIDI1NiAyNjggNDAwIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIzOTIiIHkxPSIyNTYiIHgyPSIxMDAiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+.aside .toc-toggle.closed-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-back-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI0NCA0MDAgMTAwIDI1NiAyNDQgMTEyIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIxMjAiIHkxPSIyNTYiIHgyPSI0MTIiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+
+
+
+.plutoui-toc header {
+	display: flex;
+	align-items: center;
+	gap: .3em;
+	font-size: 1.5em;
+	
+	margin-bottom: 0.4em;
+	padding: 0.5rem;
+	margin-left: 0;
+	margin-right: 0;
+	font-weight: bold;
+	
+	position: sticky;
+	top: 0px;
+	background: var(--main-bg-color);
+	z-index: 41;
+}
+.plutoui-toc.aside header {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+.plutoui-toc section .toc-row {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding: .1em;
+	border-radius: .2em;
+}
+
+.plutoui-toc section .toc-row.H1 {
+	margin-top: 1em;
+}
+
+
+.plutoui-toc.aside section .toc-row.in-view {
+	background: var(--sidebar-li-active-bg);
+}
+
+
+	
+.highlight-pluto-cell-shoulder {
+	background: rgba(0, 0, 0, 0.05);
+	background-clip: padding-box;
+}
+
+.plutoui-toc section a {
+	text-decoration: none;
+	font-weight: normal;
+	color: var(--pluto-output-color);
+}
+.plutoui-toc section a:hover {
+	color: var(--pluto-output-h-color);
+}
+
+.plutoui-toc.indent section a.H1 {
+	font-weight: 700;
+	line-height: 1em;
+}
+
+.plutoui-toc.indent section .after-H2 a { padding-left: 10px; }
+.plutoui-toc.indent section .after-H3 a { padding-left: 20px; }
+.plutoui-toc.indent section .after-H4 a { padding-left: 30px; }
+.plutoui-toc.indent section .after-H5 a { padding-left: 40px; }
+.plutoui-toc.indent section .after-H6 a { padding-left: 50px; }
+
+.plutoui-toc.indent section a.H1 { padding-left: 0px; }
+.plutoui-toc.indent section a.H2 { padding-left: 10px; }
+.plutoui-toc.indent section a.H3 { padding-left: 20px; }
+.plutoui-toc.indent section a.H4 { padding-left: 30px; }
+.plutoui-toc.indent section a.H5 { padding-left: 40px; }
+.plutoui-toc.indent section a.H6 { padding-left: 50px; }
+
+
+.plutoui-toc.indent section a.pluto-docs-binding-el,
+.plutoui-toc.indent section a.ASSIGNEE
+	{
+	font-family: JuliaMono, monospace;
+	font-size: .8em;
+	
+	font-weight: 700;
+    font-style: italic;
+	color: var(--cm-var-color); 
+}
+.plutoui-toc.indent section a.pluto-docs-binding-el::before,
+.plutoui-toc.indent section a.ASSIGNEE::before
+	{
+	content: "> ";
+	opacity: .3;
+}
+</style>
+</div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition info"><p class="admonition-title">From Chapter 1</p><ul>
+<li><p>A continuous random variable <span class="tex">$X$</span> has a density <span class="tex">$f_X$</span> and probability is the <strong>area</strong> under <span class="tex">$f_X$</span>.</p>
+</li>
+<li><p>The CDF <span class="tex">$F_X&#40;x&#41; &#61; P&#40;X \le x&#41;$</span> increases from 0 to 1; <span class="tex">$f_X &#61; dF_X/dx$</span>.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="2.1-Random-numbers">2.1 Random numbers</h2>
+<p><strong>Question.</strong> A simulation requires millions of random numbers. A computer, however, follows a deterministic set of instructions, an algorithm. How, then, can it produce random numbers?</p>
+<p>Strictly speaking, it cannot. A computer does not generate truly random numbers; it uses deterministic algorithms that produce sequences of numbers which are statistically indistinguishable from random ones.</p>
+<p>The cells below can be run several times with <em>Run</em>. Which results change, and which remain the same? The two cells with <code>Random.seed&#33;&#40;42&#41;</code> are identical on purpose.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.demo(root, {"fixed":null,"note":"","code":"rand()","run":"rand"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.demo(root, {"fixed":null,"note":"","code":"rand(5)","run":"rand5"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.demo(root, {"fixed":[0.6293451231426089,0.4503389405961936,0.47740714343281776],"note":"","code":"begin\n    Random.seed!(42)\n    rand(3)\nend","run":"fixed"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.demo(root, {"fixed":[0.6293451231426089,0.4503389405961936,0.47740714343281776],"note":"","code":"begin\n    Random.seed!(42)\n    rand(3)\nend","run":"fixed"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.demo(root, {"fixed":[0.24379531091456585,0.7191824542790012,0.8108139133625801],"note":"","code":"begin\n    rng = Xoshiro(7)\n    rand(rng, 3)\nend","run":"fixed"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>There are two ways to get random numbers.</p>
+<ul>
+<li><p><strong>Measure</strong> an unpredictable physical process, such as electronic noise. The numbers are unpredictable, but they are produced slowly and cannot be reproduced. They are used in cryptography.</p>
+</li>
+<li><p><strong>Compute</strong> them with a fixed algorithm. Each number is computed from the previous state. The numbers are not random, but they <em>behave</em> like random numbers. They are produced fast and can be reproduced.</p>
+</li>
+</ul>
+<div class="admonition definition"><p class="admonition-title">Pseudo-random number generator</p><p>A pseudo-random number generator consists of a state <span class="tex">$z$</span>, a function that computes the next state from the current state, and an output function that maps each state to a number <span class="tex">$u \in &#91;0, 1&#41;$</span>. The initial state is called the seed. As every step is deterministic, the same seed always produces the same sequence.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.1</div><div class="quiz-q"><div class="markdown"><p>Which statement about <code>rand&#40;&#41;</code> is correct?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>It measures noise in the processor, so its numbers are truly random.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>It computes each number from the previous state with a fixed recipe, so the seed determines the whole sequence.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>It reads the clock for every new number.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Physical generators exist, but <code>rand&#40;&#41;</code> uses a deterministic algorithm.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right. This is why <code>Random.seed&#33;&#40;42&#41;</code> gives the same three numbers every time.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>A clock may be used once to choose a seed, but not for every number: that would be slow and the numbers would be strongly related.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="2.1.1-The-linear-congruential-generator">2.1.1 The linear congruential generator</h3>
+<p>The simplest recipe is the <strong>linear congruential generator</strong> &#40;LCG&#41;:</p>
+<p class="tex">$$z_i &#61; &#40;a\,z_&#123;i-1&#125; &#43; c&#41; \bmod m, \qquad u_i &#61; \frac&#123;z_i&#125;&#123;m&#125; \in &#91;0, 1&#41;,$$</p>
+<p>with a modulus <span class="tex">$m$</span>, a multiplier <span class="tex">$a$</span>, an increment <span class="tex">$c$</span> and a seed <span class="tex">$z_0$</span>. &quot;<span class="tex">$\bmod m$</span>&quot; keeps only the remainder after division by <span class="tex">$m$</span>, like a clock with <span class="tex">$m$</span> positions: each step jumps from one position to another.</p>
+<div class="admonition tasks"><p class="admonition-title">Tasks</p><ol>
+<li><p>Press ▶ and follow the jumps. When does the sequence start to repeat?</p>
+</li>
+<li><p>Keep <span class="tex">$m &#61; 31$</span>, <span class="tex">$c &#61; 0$</span> and try <span class="tex">$a &#61; 3$</span> and <span class="tex">$a &#61; 5$</span>. How many positions are visited?</p>
+</li>
+<li><p>Choose <span class="tex">$m &#61; 32$</span>, <span class="tex">$a &#61; 5$</span>, <span class="tex">$c &#61; 1$</span>. Is every position visited?</p>
+</li>
+</ol>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.1.</strong> The LCG as a clock with <span class="tex">$m$</span> positions. Orange ticks: the numbers <span class="tex">$u_i$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.lcg(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>The state can take only <span class="tex">$m$</span> values. Once a state appears for the second time, the whole sequence repeats. The number of steps until this happens is the <strong>period</strong> &#40;or cycle length&#41;. It is at most <span class="tex">$m$</span>, and it depends strongly on <span class="tex">$a$</span> and <span class="tex">$c$</span>.</p>
+<div class="admonition definition"><p class="admonition-title">Period</p><p>The <strong>period</strong> <span class="tex">$T$</span> of a generator is the number of steps after which the sequence repeats.</p>
+</div>
+<p>Real generators use very large parameters. A classic choice is <span class="tex">$a &#61; 48\,271$</span>, <span class="tex">$m &#61; 2^&#123;31&#125; - 1$</span> &#40;period about <span class="tex">$2.1 \cdot 10^9$</span>&#41;. Modern generators follow the same idea with a much larger state: Julia&#39;s default generator, <strong>Xoshiro256&#43;&#43;</strong>, has the period <span class="tex">$2^&#123;256&#125; - 1 \approx 10^&#123;77&#125;$</span>.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.2</div><div class="quiz-q"><div class="markdown"><p>A simulation needs <span class="tex">$10^6$</span> numbers. It uses an LCG with period <span class="tex">$65\,536$</span>. A student argues: <em>every value appears exactly once per period, so the numbers are perfectly uniform.</em> What is wrong?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Nothing; uniformity is all that matters.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>The simulation uses only 65 536 different numbers, each about 15 times in the same order: the result is not that of <span class="tex">$10^6$</span> independent numbers.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>An LCG cannot have the period 65 536.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>The numbers must also behave like independent draws. Here the same 65 536 numbers are repeated about 15 times in the same order.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right. The period must be far larger than the number of draws.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>With <span class="tex">$m &#61; 2^&#123;16&#125;$</span> and good <span class="tex">$a, c$</span> it can. The problem is elsewhere.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="2.1.2-Many-processors">2.1.2 Many processors</h3>
+<p><strong>Question.</strong> A large simulation runs on 100 processors at the same time. Each processor needs its own random numbers. Can they all use the same generator with different seeds, and does the period of the generator matter?</p>
+<p>Think of the whole cycle of the generator as a ring of <span class="tex">$T$</span> numbers. A seed picks a starting point on the ring; a processor then uses the next <span class="tex">$n$</span> numbers, a stretch of the ring. Different seeds give different starting points, but the stretches can <strong>overlap</strong>: then two processors compute with the same numbers, and their results are not independent.</p>
+<div class="admonition tasks"><p class="admonition-title">Tasks</p><ol>
+<li><p>Choose the classic LCG &#40;period <span class="tex">$2^&#123;31&#125; - 2 \approx 2.1 \cdot 10^9$</span>&#41;, 100 processors and <span class="tex">$10^7$</span> numbers each. What happens?</p>
+</li>
+<li><p>Keep everything and switch to Julia&#39;s generator.</p>
+</li>
+</ol>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.2.</strong> Left: the cycle of the generator as a ring. Each processor starts where its seed points and uses the next numbers &#40;drawn enlarged&#41;. Red: overlapping stretches. Right: the two closest starts; red: numbers that both use.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.streams(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>Let <span class="tex">$P$</span> be the number of processors, each using <span class="tex">$n$</span> numbers. Together they can use at most <span class="tex">$T$</span> numbers, so each has at most about <span class="tex">$T/P$</span>. Even below this limit, randomly placed stretches overlap: the expected number of overlapping pairs is about <span class="tex">$P^2 n / T$</span>. For 100 processors, <span class="tex">$n &#61; 10^7$</span> and <span class="tex">$T &#61; 2.1 \cdot 10^9$</span>, this is about 50, so overlaps are certain.</p>
+<div class="admonition info"><p class="admonition-title">In practice</p><ul>
+<li><p>Use a modern generator with a big period. Julia mixes the seed thoroughly, so <code>Xoshiro&#40;1&#41;</code>, <code>Xoshiro&#40;2&#41;</code>, … give unrelated sequences.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.demo(root, {"fixed":[0.07336635446929285,0.0022505868897625403,0.33973478919014277,0.8544835155398389],"note":"","code":"begin\n    streams = [Xoshiro(i) for i in 1:4]    # one generator per processor\n    [rand(s) for s in streams]\nend","run":"fixed"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition situation"><p class="admonition-title">Situation</p><p>A research group runs 1000 jobs on a computer cluster. Each job uses an LCG with period <span class="tex">$2^&#123;31&#125; \approx 2.1 \cdot 10^9$</span>, seeded with its job number, and draws <span class="tex">$10^7$</span> random numbers.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.3</div><div class="quiz-q"><div class="markdown"><p>Is this safe?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Yes: every job has a different seed.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>No: together the jobs draw <span class="tex">$10^&#123;10&#125;$</span> numbers, more than the period, so the jobs must reuse each other&#39;s numbers.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>No, because 1000 jobs cannot run at the same time.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Different seeds only give different starting points on the same cycle.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right. <span class="tex">$1000 \cdot 10^7 &#61; 10^&#123;10&#125; &gt; 2.1 \cdot 10^9$</span>: overlaps are certain, and consecutive seeds of an LCG can also give related sequences.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>The problem is not timing but the numbers the jobs use.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition info"><p class="admonition-title">Key points</p><ul>
+<li><p>A pseudo-random generator is a fixed recipe started from a seed: fast, reproducible, but not random.</p>
+</li>
+<li><p>Every generator repeats after its period <span class="tex">$T$</span>.</p>
+</li>
+<li><p>For parallel work, use a generator with a big period and separate streams per processor.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="2.2-Pseudo-random-or-quasi-random?">2.2 Pseudo-random or quasi-random?</h2>
+<p><strong>Question.</strong> Throw 200 random points into a square. Do they cover it evenly?</p>
+<p>Press ▶ in Figure 2.3 and watch where the points land. Then compare other generators.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.3.</strong> Points in the unit square. Orange: pseudo-random; purple: quasi-random. Shaded: empty cells of a <span class="tex">$10 \times 10$</span> grid.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.pq(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition tasks"><p class="admonition-title">Tasks</p><ol>
+<li><p>Which methods leave empty cells? Which never do?</p>
+</li>
+<li><p>Press <em>New points</em>. Which pictures change, and which stay the same?</p>
+</li>
+<li><p>Choose the small LCG. What is noticeable?</p>
+</li>
+</ol>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>Independent points do not avoid each other. Each new point can land anywhere, also next to an earlier one, so random points always form <strong>clumps</strong> and leave <strong>holes</strong>. This is because of independence.</p>
+<p>Quasi-random points are designed to cover a space more evenly than pseudorandom points. The simplest example is the additive recurrence</p>
+<p class="tex">$$u_&#123;k&#43;1&#125; &#61; &#40;u_k &#43; \alpha&#41; \bmod 1$$</p>
+<p>with an irrational step <span class="tex">$\alpha$</span>, for example <span class="tex">$\alpha &#61; &#40;\sqrt5 - 1&#41;/2 \approx 0.618$</span>. Each new point lands in one of the largest gaps left. The Halton sequence uses the digits of <span class="tex">$k$</span> in bases 2 and 3, the Sobol sequence its binary digits, to fill the gaps in a similar way.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition definition"><p class="admonition-title">Pseudo-random and quasi-random numbers</p><ul>
+<li><p><strong>Pseudo-random</strong> numbers behave like independent uniform numbers. They form clumps and holes.</p>
+</li>
+<li><p><strong>Quasi-random</strong> numbers cover the space <strong>evenly</strong>, but they are <strong>not independent</strong>.</p>
+</li>
+<li><p>Pseudo-random numbers mimic independence, while quasi-random numbers give it up in exchange for more uniform coverage.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Example: a firework.</strong> Each spark takes its direction from one random number and its speed from the next. With pseudo-random numbers, consecutive values are unrelated. With quasi-random numbers, the next value is fixed by the previous one, <span class="tex">$u_&#123;k&#43;1&#125; &#61; &#40;u_k &#43; 0.618&#41; \bmod 1$</span>, and the two bursts look very different.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.4.</strong> A firework with 260 sparks: direction from one random number, speed from another.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.firework(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.4</div><div class="quiz-q"><div class="markdown"><p>Why do the quasi-random sparks lie on a spiral instead of filling a round burst?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>The speed is fixed by the direction: the next number is always <span class="tex">$u &#43; 0.618$</span> &#40;mod 1&#41;, so each direction has exactly one speed.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>Quasi-random numbers do not cover all directions.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>There are too few sparks.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Right. Direction and speed must be independent. Quasi-random numbers are not.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>All directions appear; look at the speeds.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>More sparks would only make the spiral sharper.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1u");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>When to use which.</strong></p>
+<ul>
+<li><p>To <strong>simulate chance</strong>, such as arrivals, decays, mutations, molecules moving: pseudo-random numbers, because the events must be independent.</p>
+</li>
+<li><p>To <strong>cover a space evenly</strong>, such as test points for a parameter scan, or points for computing an integral: quasi-random numbers.</p>
+</li>
+</ul>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.5</div><div class="quiz-q"><div class="markdown"><p>A simulation generates the arrival times of customers in a shop. Which numbers are appropriate?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Quasi-random: the arrivals are then spread evenly over the day.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>Pseudo-random: the arrivals must be independent.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Real arrivals are independent and do clump. Quasi-random arrivals would be far too regular.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.6</div><div class="quiz-q"><div class="markdown"><p>A model is to be tested at 100 parameter combinations spread over a square of possible values. Which points are appropriate?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Pseudo-random points.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>Quasi-random points.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>They work, but they leave holes and clumps: some regions are never tested.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right: the goal is even coverage, not independence.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition situation"><p class="admonition-title">Situation</p><p>A colleague creates synthetic microscope images of molecules in a cell. To &quot;cover the cell evenly&quot;, she places the molecules with a quasi-random sequence. She wants to now test a program that detects whether molecules form clusters.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.7</div><div class="quiz-q"><div class="markdown"><p>What will the test show?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Nothing special: the molecules are still uniformly spread.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>The molecules look more regular than independent molecules ever are; the program will report that they avoid each other, a wrong conclusion about biology.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>The program will crash.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Evenly spread is not the same as random: real independent molecules clump by chance.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>The program runs normally; the result is wrong.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="2.3-From-uniform-to-any-distribution">2.3 From uniform to any distribution</h2>
+<p>The methods so far produce uniform numbers on <span class="tex">$&#40;0, 1&#41;$</span>. Simulations, however, require numbers from many other distributions, such as the exponential and the normal distribution. Can uniform numbers on <span class="tex">$&#40;0, 1&#41;$</span> be turned into random numbers from <strong>any</strong> other distribution?</p>
+<p>The idea is to transform uniform numbers with a function, <span class="tex">$Y &#61; g&#40;X&#41;$</span>. This requires knowing first how a function changes a distribution.</p>
+<h3 id="2.3.1-What-a-function-does-to-a-random-variable">2.3.1 What a function does to a random variable</h3>
+<p><strong>Question.</strong> Take uniform numbers <span class="tex">$X$</span> on <span class="tex">$&#40;0, 1&#41;$</span> and square them: <span class="tex">$Y &#61; X^2$</span>. Is <span class="tex">$Y$</span> still uniform? Run the cell.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.demo(root, {"fixed":null,"note":"","code":"begin\n    x = rand(10_000)\n    y = x .^ 2\n    quick_hist(y)\nend","run":"hist"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>The values of <span class="tex">$Y$</span> pile up near 0. To see how much, <strong>count</strong> with the CDF. For <span class="tex">$0 &lt; y &lt; 1$</span>:</p>
+<p class="tex">$$F_Y&#40;y&#41; &#61; P&#40;Y \le y&#41; &#61; P&#40;X^2 \le y&#41; &#61; P&#40;X \le \sqrt&#123;y&#125;&#41; &#61; \sqrt&#123;y&#125;.$$</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>The density is the derivative of the CDF:</p>
+<p class="tex">$$f_Y&#40;y&#41; &#61; \frac&#123;d&#125;&#123;dy&#125;\sqrt&#123;y&#125; &#61; \frac&#123;1&#125;&#123;2\sqrt&#123;y&#125;&#125;, \qquad 0 &lt; y &lt; 1.$$</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.8</div><div class="quiz-q"><div class="markdown"><p>Compute <span class="tex">$f_Y&#40;0.25&#41;$</span>.</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$f_Y&#40;0.25&#41; &#61; \frac&#123;1&#125;&#123;2\sqrt&#123;0.25&#125;&#125; &#61; \frac&#123;1&#125;&#123;2 \cdot 0.5&#125; &#61; 1$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.1u"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.9</div><div class="quiz-q"><div class="markdown"><p>Check the result: compute the area <span class="tex">$\int_0^1 \frac&#123;1&#125;&#123;2\sqrt&#123;y&#125;&#125;\,dy$</span>.</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$\int_0^1 \frac&#123;1&#125;&#123;2\sqrt&#123;y&#125;&#125;\,dy &#61; \big&#91;\sqrt&#123;y&#125;\big&#93;_0^1 &#61; 1$</span>. Every density should have area 1; this is a quick test of any transformation.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.1u"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Why the values pile up.</strong> In Figure 2.5, 25 values of <span class="tex">$X$</span> with equal probability &#40;purple lines&#41; go up to the curve <span class="tex">$g$</span> and across to the <span class="tex">$y$</span>-axis. Where <span class="tex">$g$</span> is <strong>flat</strong>, the points cluster together: the density of <span class="tex">$Y$</span> is high. Where <span class="tex">$g$</span> is <strong>steep</strong>, they spread out: the density is low.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.5.</strong> 25 values of <span class="tex">$X$</span> with equal probability &#40;purple lines, bottom&#41; go up to the curve <span class="tex">$g$</span> and across to the <span class="tex">$y$</span>-axis. Left: histogram of 20 000 values of <span class="tex">$Y$</span> &#40;orange&#41; and its density &#40;blue&#41;.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.lines(root, {"set":"g"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>The general rule.</strong> The same two steps, count with the CDF and differentiate, for every <strong>increasing</strong> function <span class="tex">$g$</span>:</p>
+<p class="tex">$$F_Y&#40;y&#41; &#61; P&#40;g&#40;X&#41; \le y&#41; &#61; P\big&#40;X \le g^&#123;-1&#125;&#40;y&#41;\big&#41; &#61; F_X\big&#40;g^&#123;-1&#125;&#40;y&#41;\big&#41;,
+\qquad
+f_Y&#40;y&#41; &#61; f_X\big&#40;g^&#123;-1&#125;&#40;y&#41;\big&#41;\,\frac&#123;d&#125;&#123;dy&#125;g^&#123;-1&#125;&#40;y&#41;.$$</p>
+<p>In words: the factor <span class="tex">$\frac&#123;d&#125;&#123;dy&#125;g^&#123;-1&#125;&#40;y&#41; &#61; \frac&#123;dx&#125;&#123;dy&#125;$</span> says how much the spacing of the lines changes. The probability between two lines does not change: <span class="tex">$f_Y&#40;y&#41;\,dy &#61; f_X&#40;x&#41;\,dx$</span>.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.10</div><div class="quiz-q"><div class="markdown"><p>A student transforms a uniform <span class="tex">$X$</span> on <span class="tex">$&#40;0, 1&#41;$</span> with <span class="tex">$Y &#61; 2X$</span> and writes: <em>the density of <span class="tex">$Y$</span> is 1 on <span class="tex">$&#40;0, 2&#41;$</span>.</em> What is wrong?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Nothing.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>The factor <span class="tex">$dx/dy &#61; 1/2$</span> is missing: the density is <span class="tex">$1/2$</span> on <span class="tex">$&#40;0, 2&#41;$</span>.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p><span class="tex">$Y$</span> is not uniform.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Then the total area would be 2.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right. Check: the area under a density must be 1.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>See Figure 2.5. <span class="tex">$Y$</span> is uniform, on <span class="tex">$&#40;0, 2&#41;$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="2.3.2-Decreasing-functions">2.3.2 Decreasing functions</h3>
+<p><strong>Question.</strong> What changes if <span class="tex">$g$</span> is decreasing, for example <span class="tex">$Y &#61; 1/X$</span>?</p>
+<p>For <span class="tex">$Y &#61; 1/X$</span> in Figure 2.5, large values of <span class="tex">$x$</span> give small values of <span class="tex">$y$</span>, so the inequality is reversed:</p>
+<p class="tex">$$F_Y&#40;y&#41; &#61; P&#40;1/X \le y&#41; &#61; P&#40;X \ge 1/y&#41; &#61; 1 - F_X&#40;1/y&#41;.$$</p>
+<p>Differentiating gives a minus sign: <span class="tex">$-f_X&#40;g^&#123;-1&#125;&#40;y&#41;&#41;\,\frac&#123;d&#125;&#123;dy&#125;g^&#123;-1&#125;&#40;y&#41;$</span>. Since <span class="tex">$g^&#123;-1&#125;$</span> is decreasing, its derivative is negative, and the two minus signs cancel. Both cases are covered by one formula with an absolute value.</p>
+<div class="admonition definition"><p class="admonition-title">Transformation of a continuous random variable</p><p>Let <span class="tex">$g$</span> be strictly monotone and <span class="tex">$Y &#61; g&#40;X&#41;$</span>.</p>
+<ul>
+<li><p><span class="tex">$g$</span> increasing: <span class="tex">$F_Y&#40;y&#41; &#61; P&#40;g&#40;X&#41; \le y&#41; &#61; P&#40;X \le g^&#123;-1&#125;&#40;y&#41;&#41; &#61; F_X&#40;g^&#123;-1&#125;&#40;y&#41;&#41;$</span>.</p>
+</li>
+<li><p><span class="tex">$g$</span> decreasing: <span class="tex">$F_Y&#40;y&#41; &#61; P&#40;X \ge g^&#123;-1&#125;&#40;y&#41;&#41; &#61; 1 - F_X&#40;g^&#123;-1&#125;&#40;y&#41;&#41;$</span>.</p>
+</li>
+</ul>
+<p>In both cases, differentiating gives</p>
+<p class="tex">$$f_Y&#40;y&#41; &#61; f_X\big&#40;g^&#123;-1&#125;&#40;y&#41;\big&#41;\,\left|\frac&#123;d&#125;&#123;dy&#125; g^&#123;-1&#125;&#40;y&#41;\right|.$$</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.11</div><div class="quiz-q"><div class="markdown"><p><span class="tex">$X$</span> is uniform on <span class="tex">$&#40;0, 1&#41;$</span> and <span class="tex">$Y &#61; 1/X$</span>. Compute <span class="tex">$f_Y&#40;2&#41;$</span>.</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$x &#61; g^&#123;-1&#125;&#40;y&#41; &#61; 1/y$</span>, <span class="tex">$\left|\frac&#123;d&#125;&#123;dy&#125;\frac&#123;1&#125;&#123;y&#125;\right| &#61; \frac&#123;1&#125;&#123;y^2&#125;$</span>, so <span class="tex">$f_Y&#40;y&#41; &#61; 1/y^2$</span> for <span class="tex">$y &gt; 1$</span> and <span class="tex">$f_Y&#40;2&#41; &#61; 0.25$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1y.1v.1r.1t"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.12</div><div class="quiz-q"><div class="markdown"><p>For <span class="tex">$Y &#61; 1/X$</span> a student forgets the absolute value and gets <span class="tex">$f_Y&#40;y&#41; &#61; -1/y^2$</span>. What went wrong?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p><span class="tex">$g$</span> is decreasing, so <span class="tex">$F_Y &#61; 1 - F_X&#40;g^&#123;-1&#125;&#40;y&#41;&#41;$</span>; the minus sign of this case cancels the negative derivative of <span class="tex">$g^&#123;-1&#125;$</span>.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p><span class="tex">$1/X$</span> has no density.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>The formula only works for <span class="tex">$X$</span> uniform.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Right. A density can never be negative: the absolute value takes care of the decreasing case.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>It has the density <span class="tex">$1/y^2$</span> on <span class="tex">$&#40;1, \infty&#41;$</span>.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>The formula works for every continuous <span class="tex">$X$</span> and strictly monotone <span class="tex">$g$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1u");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="2.3.3-A-special-function:-the-CDF-itself">2.3.3 A special function: the CDF itself</h3>
+<p><strong>Question.</strong> What happens if the function <span class="tex">$g$</span> is the CDF <span class="tex">$F_X$</span> of <span class="tex">$X$</span> itself?</p>
+<p>The CDF is steep exactly where the density is high, since <span class="tex">$F_X&#39; &#61; f_X$</span>. Points that are close together &#40;where <span class="tex">$X$</span> is likely&#41; are spread apart, points far apart are moved together. With <span class="tex">$g &#61; F_X$</span>, <span class="tex">$dy &#61; f_X&#40;x&#41;\,dx$</span>, so</p>
+<p class="tex">$$f_Y&#40;y&#41; &#61; f_X&#40;x&#41;\,\frac&#123;dx&#125;&#123;dy&#125; &#61; \frac&#123;f_X&#40;x&#41;&#125;&#123;f_X&#40;x&#41;&#125; &#61; 1 \quad \text&#123;on &#125; &#40;0, 1&#41;.$$</p>
+<div class="admonition theorem"><p class="admonition-title">The values of the CDF are uniform</p><p>If <span class="tex">$X$</span> is continuous with CDF <span class="tex">$F_X$</span>, then <span class="tex">$F_X&#40;X&#41;$</span> is uniform on <span class="tex">$&#40;0, 1&#41;$</span>.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.6.</strong> As Figure 2.5, with <span class="tex">$g &#61; F_X$</span>. The 25 values of <span class="tex">$X$</span> are mapped to equally spaced values of <span class="tex">$Y$</span>, and the histogram of <span class="tex">$Y$</span> is flat.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.lines(root, {"set":"F"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>Check the theorem with other distributions.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.7.</strong> Left: samples &#40;orange&#41; and density &#40;blue&#41;. Middle: each sample is mapped through the CDF &#40;12 shown&#41;. Right: the histogram of <span class="tex">$F&#40;X&#41;$</span> is flat for every distribution.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.flat(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>Uniform numbers are, in this sense, the common raw material of all distributions.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="2.3.4-Inversion:-from-uniform-to-any-distribution">2.3.4 Inversion: from uniform to any distribution</h3>
+<p><strong>Question.</strong> <span class="tex">$F$</span> turns <span class="tex">$X$</span> into a uniform number. How can a uniform number be turned into <span class="tex">$X$</span>?</p>
+<p><strong>Idea.</strong> Go the other way. If <span class="tex">$U &#61; F&#40;X&#41;$</span>, then <span class="tex">$X &#61; F^&#123;-1&#125;&#40;U&#41;$</span>. Take a uniform height <span class="tex">$u$</span> on the vertical axis of the CDF and read off the <span class="tex">$x$</span> below it. Where the CDF is steep, many points land on a short piece of the <span class="tex">$x$</span>-axis: the values pile up where the density is high.</p>
+<div class="admonition theorem"><p class="admonition-title">Inversion</p><p>Let <span class="tex">$F$</span> be a continuous, strictly increasing CDF. If <span class="tex">$U$</span> is uniform on <span class="tex">$&#40;0, 1&#41;$</span>, then <span class="tex">$X &#61; F^&#123;-1&#125;&#40;U&#41;$</span> has the CDF <span class="tex">$F$</span>.</p>
+<p><em>Reason:</em> <span class="tex">$P&#40;F^&#123;-1&#125;&#40;U&#41; \le x&#41; &#61; P&#40;U \le F&#40;x&#41;&#41; &#61; F&#40;x&#41;$</span>.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.8.</strong> Inversion. Each uniform height <span class="tex">$u$</span> goes across to the CDF and down to <span class="tex">$x &#61; F^&#123;-1&#125;&#40;u&#41;$</span>. Bottom: histogram of <span class="tex">$x$</span> and the density &#40;blue&#41;.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.inv(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Example: the exponential distribution.</strong> Here <span class="tex">$u &#61; F&#40;x&#41; &#61; 1 - e^&#123;-\lambda x&#125;$</span>. Solving for <span class="tex">$x$</span>:</p>
+<p class="tex">$$x &#61; F^&#123;-1&#125;&#40;u&#41; &#61; -\frac&#123;\ln&#40;1 - u&#41;&#125;&#123;\lambda&#125;.$$</p>
+<p>One uniform number gives one exact exponential random number.</p>
+<p>When <span class="tex">$F^&#123;-1&#125;$</span> has no formula, it can be computed numerically &#40;the normal distribution in Figure 2.8 does this&#41;. In Julia, <code>quantile&#40;D, u&#41;</code> computes <span class="tex">$F^&#123;-1&#125;&#40;u&#41;$</span> for every distribution of <code>Distributions.jl</code>:</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.demo(root, {"fixed":null,"note":"","code":"using Distributions\nquantile.(Weibull(1.5, 1.0), rand(5))       # five Weibull(1.5, 1) numbers by inversion","run":"weibull"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.demo(root, {"fixed":null,"note":"","code":"rand(Exponential(2.0), 5)                    # the same idea, as a library function","run":"exp2"}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition situation"><p class="admonition-title">Situation</p><p>A simulation computes exponential random numbers as <code>-log&#40;rand&#40;&#41;&#41;</code>. A colleague warns that this code can return <code>Inf</code>, which would ruin every average computed from it.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.13</div><div class="quiz-q"><div class="markdown"><p>Why can the code return <code>Inf</code>?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p><code>rand&#40;&#41;</code> returned exactly 0, and <span class="tex">$-\ln 0 &#61; \infty$</span>.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p><code>rand&#40;&#41;</code> returned a negative number.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>The exponential distribution sometimes produces infinite values.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Right. <code>rand&#40;&#41;</code> returns values in <span class="tex">$&#91;0, 1&#41;$</span>: 0 is possible, 1 is not. A value of exactly 0 has probability <span class="tex">$2^&#123;-52&#125; \approx 2 \cdot 10^&#123;-16&#125;$</span> per call: rare, but a simulation must not depend on luck. Use <code>-log&#40;1 - rand&#40;&#41;&#41;</code>, where <span class="tex">$1 - U$</span> is in <span class="tex">$&#40;0, 1&#93;$</span>, or Julia&#39;s <code>randexp&#40;&#41;</code>.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p><code>rand&#40;&#41;</code> never returns negative numbers.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>An exponential random number is always finite.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1u");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition info"><p class="admonition-title">Key points</p><ul>
+<li><p>To find the density of <span class="tex">$Y &#61; g&#40;X&#41;$</span>: count with the CDF, then differentiate. Result: <span class="tex">$f_Y&#40;y&#41; &#61; f_X&#40;x&#41;\,|dx/dy|$</span>; the absolute value covers decreasing <span class="tex">$g$</span>.</p>
+</li>
+<li><p>Applying its own CDF makes every continuous distribution uniform.</p>
+</li>
+<li><p>Inversion goes back: <span class="tex">$X &#61; F^&#123;-1&#125;&#40;U&#41;$</span>. Exact, one uniform number per sample, but it needs <span class="tex">$F^&#123;-1&#125;$</span>.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="2.4-Normal-random-numbers">2.4 Normal random numbers</h2>
+<p><strong>Question.</strong> The normal distribution is the most widely used distribution, yet neither its CDF <span class="tex">$\Phi$</span> nor <span class="tex">$\Phi^&#123;-1&#125;$</span> has a closed form. How can normal random numbers be generated?</p>
+<h3 id="2.4.1-Adding-uniform-numbers">2.4.1 Adding uniform numbers</h3>
+<p><strong>Idea.</strong> By the central limit theorem, a sum of many independent numbers is approximately normal. So add <span class="tex">$k$</span> uniform numbers. But how many?</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.9.</strong> The sum of <span class="tex">$k$</span> uniform numbers &#40;orange&#41; and the normal distribution with the same mean and variance &#40;blue&#41;. Grey band: the core, within two standard deviations of the mean.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.clt(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition tasks"><p class="admonition-title">Tasks</p><ol>
+<li><p>From which <span class="tex">$k$</span> does the histogram &#40;left&#41; look normal?</p>
+</li>
+<li><p>Now look at the right panel. Where do the two curves agree, and where not?</p>
+</li>
+</ol>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.14</div><div class="quiz-q"><div class="markdown"><p>The sum of 12 uniform numbers looks perfectly normal in the histogram. What is different in the right panel?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Nothing: the curves agree everywhere.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>In the tails the sum is less likely than a normal number, and it can never be smaller than 0 or larger than 12.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Look far from the middle, where the density is very small.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right. The tails do not agree. Rare, extreme values are described by the tails.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="2.4.2-The-Box–Muller-transform">2.4.2 The Box–Muller transform</h3>
+<p><strong>Question.</strong> <span class="tex">$\Phi^&#123;-1&#125;$</span> has no closed form. Can inversion still be used?</p>
+<p><strong>Idea.</strong> Take a <em>pair</em> of independent normal numbers <span class="tex">$&#40;X_1, X_2&#41;$</span> and look at it as a point in the plane. Its density</p>
+<p class="tex">$$f&#40;x_1, x_2&#41; &#61; \frac&#123;1&#125;&#123;2\pi&#125;\, e^&#123;-&#40;x_1^2 &#43; x_2^2&#41;/2&#125;$$</p>
+<p>depends only on the distance <span class="tex">$r &#61; \sqrt&#123;x_1^2 &#43; x_2^2&#125;$</span> from the centre: the cloud of points is round. So describe the point by its <strong>angle</strong> <span class="tex">$\theta$</span> and its <strong>distance</strong> <span class="tex">$R$</span> instead of <span class="tex">$x_1$</span> and <span class="tex">$x_2$</span>:</p>
+<ul>
+<li><p><strong>angle:</strong> the cloud is round, so all directions are equally likely: <span class="tex">$\theta &#61; 2\pi U_2$</span>;</p>
+</li>
+<li><p><strong>distance:</strong> <span class="tex">$R$</span> has the CDF <span class="tex">$F_R&#40;r&#41; &#61; 1 - e^&#123;-r^2/2&#125;$</span>. Unlike <span class="tex">$\Phi$</span>, this CDF can be inverted: <span class="tex">$R &#61; \sqrt&#123;-2\ln&#40;1 - U_1&#41;&#125;$</span>;</p>
+</li>
+<li><p><strong>back to the plane:</strong> <span class="tex">$X_1 &#61; R\cos\theta$</span>, <span class="tex">$X_2 &#61; R\sin\theta$</span>.</p>
+</li>
+</ul>
+<p>Since <span class="tex">$1 - U_1$</span> is uniform whenever <span class="tex">$U_1$</span> is &#40;Problem 6&#41;, <span class="tex">$R &#61; \sqrt&#123;-2\ln U_1&#125;$</span> is equally correct; the theorem below uses this form.</p>
+<p>Choose the two uniform numbers yourself:</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.10.</strong> Box–Muller with <span class="tex">$R &#61; F_R^&#123;-1&#125;&#40;u_1&#41; &#61; \sqrt&#123;-2\ln&#40;1 - u_1&#41;&#125;$</span>. <em>Generate pairs</em> draws new uniform pairs one after the other; their points accumulate on the right.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.bm(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition tasks"><p class="admonition-title">Tasks</p><ol>
+<li><p>Keep <span class="tex">$u_1$</span> fixed and move <span class="tex">$u_2$</span>. What changes?</p>
+</li>
+<li><p>Keep <span class="tex">$u_2$</span> fixed and move <span class="tex">$u_1$</span> from 0.01 to 0.99. Which values of <span class="tex">$u_1$</span> give points far from the centre?</p>
+</li>
+</ol>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.15</div><div class="quiz-q"><div class="markdown"><p>Why is it allowed to choose the angle and the distance separately, each from its own uniform number?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Because the density depends only on the distance: the angle tells nothing about the distance, so the two are independent.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>Because <span class="tex">$X_1$</span> and <span class="tex">$X_2$</span> are uniform.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>Because every pair of random numbers can be split this way.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Right. This splits one hard two-dimensional problem into two easy one-dimensional ones.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p><span class="tex">$X_1$</span> and <span class="tex">$X_2$</span> are normal; <span class="tex">$U_1$</span> and <span class="tex">$U_2$</span> are uniform.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>Only a round cloud has an angle that is independent of the distance.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1u");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition theorem"><p class="admonition-title">Box–Muller transform</p><p>If <span class="tex">$U_1, U_2$</span> are independent and uniform on <span class="tex">$&#40;0, 1&#41;$</span>, then</p>
+<p class="tex">$$X_1 &#61; \sqrt&#123;-2 \ln U_1&#125;\,\cos&#40;2\pi U_2&#41;, \qquad X_2 &#61; \sqrt&#123;-2 \ln U_1&#125;\,\sin&#40;2\pi U_2&#41;$$</p>
+<p>are independent standard normal numbers.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.16</div><div class="quiz-q"><div class="markdown"><p>How many uniform numbers does Box–Muller need for <span class="tex">$10^6$</span> normal numbers?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>Two uniform numbers give two normal numbers: one uniform number per normal number.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1z.3a.1t.1r.1u"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.001 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>In practice, <code>randn&#40;&#41;</code> gives standard normal numbers and <code>rand&#40;Normal&#40;μ, σ&#41;&#41;</code> any normal distribution.</p>
+<div class="admonition info"><p class="admonition-title">Key points</p><ul>
+<li><p>Box–Muller: a round cloud has independent angle and distance; both can be generated from uniform numbers by inversion. One uniform number per normal number.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="2.5-Accept–reject">2.5 Accept–reject</h2>
+<p><strong>Question.</strong> Sometimes only the <strong>shape</strong> of a density is known, for example a curve measured in an experiment, or a formula without a usable <span class="tex">$F^&#123;-1&#125;$</span>. Can samples still be drawn from it?</p>
+<h3 id="2.5.1-Darts-under-a-curve">2.5.1 Darts under a curve</h3>
+<p><strong>Idea.</strong> Throw darts uniformly into a box around the curve. Keep only the darts <strong>below</strong> the curve. More darts are kept where the curve is high, so the <span class="tex">$x$</span>-values of the kept darts have exactly the density of the curve.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.11.</strong> Darts in a box &#40;dashed&#41; around the Beta&#40;2, 5&#41; density. Green: kept; red: rejected. Bottom: histogram of the kept values.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.area(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>How many darts are kept?</strong> The darts fill the box evenly, so the fraction kept is a ratio of areas:</p>
+<p class="tex">$$\text&#123;fraction kept&#125; &#61; \frac&#123;\text&#123;area under the curve&#125;&#125;&#123;\text&#123;area of the box&#125;&#125; &#61; \frac&#123;1&#125;&#123;\text&#123;area of the box&#125;&#125; .$$</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.17</div><div class="quiz-q"><div class="markdown"><p>The density of Beta&#40;2, 5&#41; has its maximum <span class="tex">$2.4576$</span>. With the box <span class="tex">$&#91;0, 1&#93; \times &#91;0, 2.4576&#93;$</span>, what fraction of the darts is kept?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>Area under the density 1, area of the box <span class="tex">$2.4576$</span>: <span class="tex">$1/2.4576 &#61; 0.407$</span>. On average <span class="tex">$2.46$</span> darts per sample.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("20.1z.1z.1z.1z.1z.1z.1u.1x.1t.1u.1t.22.1z.1t.1x.1r.1t"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.18</div><div class="quiz-q"><div class="markdown"><p>The semicircle density <span class="tex">$f&#40;x&#41; &#61; \frac&#123;2&#125;&#123;\pi&#125;\sqrt&#123;1 - x^2&#125;$</span> on <span class="tex">$&#91;-1, 1&#93;$</span> has its maximum <span class="tex">$2/\pi$</span> at 0. With the box <span class="tex">$&#91;-1, 1&#93; \times &#91;0, 2/\pi&#93;$</span>, what fraction of the darts is kept?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>Area of the box <span class="tex">$2 \cdot \frac&#123;2&#125;&#123;\pi&#125; &#61; \frac&#123;4&#125;&#123;\pi&#125;$</span>, area under the curve 1: the fraction is <span class="tex">$\pi/4 \approx 0.785$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1w.21.1x.1x.20.22.1w.1w.1z.1u.21.22.1w.1y.21.20.1r.1t"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="2.5.2-A-hand-drawn-density">2.5.2 A hand-drawn density</h3>
+<p>Draw any density in the pad below. Then choose an envelope: a <strong>box</strong>, or a <strong>hill</strong> <span class="tex">$\mu\,g&#40;x&#41;$</span> built from a normal density <span class="tex">$g$</span>, which can be moved and stretched. Darts are drawn from the envelope: <span class="tex">$x$</span> from <span class="tex">$g$</span> &#40;or uniformly for the box&#41; and a height uniformly between 0 and the envelope.</p>
+<div class="admonition tasks"><p class="admonition-title">Tasks</p><ol>
+<li><p>Draw a density with two hills. How many darts are kept with a box?</p>
+</li>
+<li><p>Lower the box below the highest point. What goes wrong, and does the program issue a warning?</p>
+</li>
+<li><p>Choose the hill and make it fit the drawn density as closely as possible while staying above it. How many darts are kept now?</p>
+</li>
+<li><p>Draw a narrow spike. Why is the box now so wasteful?</p>
+</li>
+</ol>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.12.</strong> Accept–reject for the drawn density &#40;blue&#41; with the chosen envelope &#40;dashed&#41;. Red band: envelope below the density.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.pad(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition definition"><p class="admonition-title">Accept–reject with a proposal</p><p>Let <span class="tex">$g$</span> be a density that is easy to sample &#40;the <strong>proposal</strong>&#41; and <span class="tex">$\mu$</span> a constant with <span class="tex">$\mu\,g&#40;x&#41; \ge f&#40;x&#41;$</span> for all <span class="tex">$x$</span> &#40;the <strong>envelope</strong>&#41;. Repeat:</p>
+<ol>
+<li><p>draw <span class="tex">$x$</span> from <span class="tex">$g$</span> and <span class="tex">$u$</span> uniform on <span class="tex">$&#40;0, 1&#41;$</span>;</p>
+</li>
+<li><p>if <span class="tex">$u\,\mu\,g&#40;x&#41; \le f&#40;x&#41;$</span>, keep <span class="tex">$x$</span>; otherwise throw it away.</p>
+</li>
+</ol>
+<p>If <span class="tex">$f$</span> and <span class="tex">$g$</span> are densities &#40;area 1&#41;, on average a fraction <span class="tex">$1/\mu$</span> of the darts is kept. The closer <span class="tex">$\mu g$</span> fits <span class="tex">$f$</span>, the less is wasted.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.19</div><div class="quiz-q"><div class="markdown"><p>The envelope is below the density on some interval. What happens?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>The program stops with an error.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>On that interval every dart is kept, so the samples follow the envelope there instead of <span class="tex">$f$</span>.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>Only the speed changes.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Nothing in the algorithm checks the envelope; it runs normally.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right. The condition <span class="tex">$\mu g \ge f$</span> must be checked by the programmer.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>The samples themselves are wrong.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="2.5.3-Three-more-densities">2.5.3 Three more densities</h3>
+<p><strong>Question.</strong> Does throwing darts work equally well for every density? Try three cases.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.13.</strong> Darts under three densities &#40;blue&#41;. Green: kept; red: rejected. Red band: where the envelope &#40;dashed&#41; lies below the density.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.fail(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.20</div><div class="quiz-q"><div class="markdown"><p><strong>Case A.</strong> About how many darts are thrown for one kept sample?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>The box has the height <span class="tex">$1.02 \cdot f&#40;0.4&#41; \approx 40.7$</span> and the width 1, the area under the curve is 1: about 41 darts per sample. Almost all of the box is empty.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.1u.1x"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.15 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.21</div><div class="quiz-q"><div class="markdown"><p><strong>Case B.</strong> Compare the histogram of the kept values with the density. What is wrong?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Nothing: the histogram matches the density.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>No value above 5 is ever produced, although <span class="tex">$P&#40;X &gt; 5&#41; &#61; 1/6$</span>.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>Too many darts are rejected, but the samples are right.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Look at <span class="tex">$x &gt; 5$</span>.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right. A box has a finite width, but this density goes on forever. Every box loses part of the distribution.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>The samples themselves are wrong.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Question.</strong> What about more dimensions? To get uniform points in a ball, throw darts into the cube around it and keep the darts inside the ball.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.22</div><div class="quiz-q"><div class="markdown"><p>In 3 dimensions, what fraction of uniform darts in the cube <span class="tex">$&#91;-1, 1&#93;^3$</span> land in the ball of radius 1?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>Volume of the ball <span class="tex">$\frac&#123;4&#125;&#123;3&#125;\pi$</span>, volume of the cube <span class="tex">$2^3 &#61; 8$</span>: <span class="tex">$\frac&#123;4\pi/3&#125;&#123;8&#125; &#61; \frac&#123;\pi&#125;&#123;6&#125; \approx 0.52$</span>. In 2 dimensions it was <span class="tex">$\pi/4 \approx 0.79$</span>. With increasing dimensions, it gets worse.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("21.21.22.1v.21.22.1y.1y.20.20.21.22.1y.1w.1v.1y.1r.1t"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition situation"><p class="admonition-title">Situation</p><p>A student needs uniform points in a ball in 30 dimensions. She throws darts into the cube <span class="tex">$&#91;-1, 1&#93;^&#123;30&#125;$</span> and keeps those inside the ball.</p>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 2.23</div><div class="quiz-q"><div class="markdown"><p>Is this a good plan?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Yes: accept–reject always works.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>No: only about <span class="tex">$2 \cdot 10^&#123;-14&#125;$</span> of the darts land in the ball, so a single point needs about <span class="tex">$5 \cdot 10^&#123;13&#125;$</span> darts.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>No, because a ball has no density.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>It works in principle. But the fraction kept was 0.79 in 2 dimensions and 0.52 in 3: what happens in 30?</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right. In high dimensions almost all of the cube lies outside the ball. Other methods are needed &#40;Markov chain Monte Carlo, Chapter 6&#41;.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>The uniform distribution on a ball has a density.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="2.5.4-Composition–rejection">2.5.4 Composition–rejection</h3>
+<p><strong>Question.</strong> In case A, most of the box is empty. Can the darts be aimed better?</p>
+<p>Replace the one big box by small boxes that follow the curve. Cut the <span class="tex">$x$</span>-axis into blocks. The blocks have the heights <span class="tex">$a, 2a, 4a, \dots$</span> &#40;the levels&#41;; each block takes the lowest level above the curve. To sample, choose a level with probability proportional to its area, then a block of that level, then throw a dart into the block.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.14.</strong> Composition–rejection. Blocks of one level have the same height and colour, from light &#40;level 1&#41; to dark. Dots: the first 150 darts &#40;green: kept, red: rejected&#41;. Bottom: histogram of the samples &#40;orange&#41; and the density &#40;blue&#41;.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.comp(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="2.6-Which-method-when?">2.6 Which method when?</h2>
+<div class="admonition info"><p class="admonition-title">Toolbox</p><ul>
+<li><p><strong>Uniform numbers:</strong> a modern pseudo-random generator, <code>rand&#40;&#41;</code>. Record the seed; one stream per parallel task.</p>
+</li>
+<li><p><strong>Covering a space evenly:</strong> quasi-random points. Not for simulating chance.</p>
+</li>
+<li><p><strong><span class="tex">$F^&#123;-1&#125;$</span> known &#40;or computable&#41;:</strong> inversion, <span class="tex">$X &#61; F^&#123;-1&#125;&#40;U&#41;$</span>; in Julia <code>quantile.&#40;D, rand&#40;n&#41;&#41;</code>.</p>
+</li>
+<li><p><strong>Normal numbers:</strong> Box–Muller; in practice <code>randn&#40;&#41;</code>.</p>
+</li>
+<li><p><strong>Only the shape <span class="tex">$f$</span> known, few dimensions:</strong> accept–reject with a proper envelope that stays above <span class="tex">$f$</span>.</p>
+</li>
+<li><p><strong>Sharp peak, many samples from the same density:</strong> composition–rejection.</p>
+</li>
+<li><p><strong>Many dimensions:</strong> Markov chain Monte Carlo &#40;Chapter 6&#41;.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="2.7-Application:-a-galaxy-from-rand&#40;&#41;">2.7 Application: a galaxy from <code>rand&#40;&#41;</code></h2>
+<p>Films use random numbers to draw galaxies with millions of stars. Different probability distributions determine the position, the arrangement and the brightness of each star, and together they produce a natural-looking galaxy.</p>
+<p>For each star, uniform random numbers are drawn and transformed:</p>
+<ul>
+<li><p><strong>Distance: Exponential distribution, by inversion &#40;Section 2.3.4&#41;.</strong> The CDF <span class="tex">$F&#40;r&#41; &#61; 1 - e^&#123;-r&#125;$</span> is inverted: <span class="tex">$r &#61; F^&#123;-1&#125;&#40;U&#41; &#61; -\ln&#40;1 - U&#41;$</span>. Most stars lie near the centre, and few lie far.</p>
+</li>
+<li><p><strong>Arm: discrete uniform distribution.</strong> With <span class="tex">$K$</span> arms, the star joins arm <span class="tex">$\lfloor K U \rfloor$</span>, so each arm has probability <span class="tex">$1/K$</span>. Along its arm the angle winds as a spiral: <span class="tex">$\theta &#61; 2\pi \cdot \text&#123;arm&#125;/K &#43; w \ln r$</span>.</p>
+</li>
+<li><p><strong>Scatter and bulge: Normal distribution, by Box–Muller &#40;Section 2.4.2&#41;.</strong> Two uniform numbers give an angle <span class="tex">$2\pi U_2$</span> and a distance <span class="tex">$\sqrt&#123;-2\ln U_1&#125;$</span>, and these give two normal numbers. They spread the stars around the arms and form the round bulge in the centre.</p>
+</li>
+<li><p><strong>Bulge or arm: Bernoulli distribution.</strong> One uniform number decides where the star belongs: if <span class="tex">$U &lt; 0.15$</span>, it goes to the central bulge &#40;15 &#37; of the stars&#41;, otherwise to a spiral arm.</p>
+</li>
+<li><p><strong>Brightness: Pareto distribution, by inversion &#40;Section 2.3.4&#41;.</strong> The CDF <span class="tex">$F&#40;L&#41; &#61; 1 - L^&#123;-2&#125;$</span> &#40;<span class="tex">$L \ge 1$</span>&#41; is inverted: <span class="tex">$L &#61; &#40;1 - U&#41;^&#123;-1/2&#125;$</span>. Most stars are faint and a few are very bright.</p>
+</li>
+<li><p><strong>Pseudo or quasi &#40;Section 2.2&#41;.</strong> Each star uses several <strong>consecutive</strong> random numbers, so these numbers must be independent. Switch to quasi-random numbers and see what happens.</p>
+</li>
+</ul>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 2.15.</strong> 12 000 stars. Yellow: the bulge; the size and whiteness of a star show its brightness.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.galaxy(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Outlook">Outlook</h2>
+<p>The methods of this chapter produce independent samples. Many systems, however, evolve in time, and their next state depends on the present one. Chapter 3 models this dependence with Markov chains and simulates them by applying the inversion method to one row of a transition matrix.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Exercises">Exercises</h2>
+<h3 id="Calculation-problems">Calculation problems</h3>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Problem 1</div><div class="quiz-q"><div class="markdown"><p><strong>Problem 1.</strong> <span class="tex">$X$</span> is uniform on <span class="tex">$&#40;0, 1&#41;$</span> and <span class="tex">$Y &#61; 3X &#43; 2$</span>. Compute <span class="tex">$f_Y&#40;3&#41;$</span>.</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$Y$</span> is uniform on <span class="tex">$&#40;2, 5&#41;$</span>: the axis is stretched by 3, so <span class="tex">$f_Y &#61; 1/3$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1r.1t"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Problem 2</div><div class="quiz-q"><div class="markdown"><p><strong>Problem 2.</strong> <span class="tex">$X$</span> is uniform on <span class="tex">$&#40;0, 1&#41;$</span> and <span class="tex">$Y &#61; -\ln X$</span>. Compute <span class="tex">$f_Y&#40;1&#41;$</span>.</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$x &#61; e^&#123;-y&#125;$</span>, <span class="tex">$\left|\frac&#123;dx&#125;&#123;dy&#125;\right| &#61; e^&#123;-y&#125;$</span>, so <span class="tex">$f_Y&#40;y&#41; &#61; e^&#123;-y&#125;$</span> and <span class="tex">$f_Y&#40;1&#41; &#61; e^&#123;-1&#125; &#61; 0.368$</span>: <span class="tex">$Y$</span> is exponential.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1w.1w.1v.1x.1x.1u.20.1u.1u.1x.1x.22.20.21.20.1z.1w.1r.1t"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Problem 3</div><div class="quiz-q"><div class="markdown"><p><strong>Problem 3.</strong> <span class="tex">$X$</span> is uniform on <span class="tex">$&#40;0, 1&#41;$</span> and <span class="tex">$Y &#61; X^3$</span>. Compute <span class="tex">$f_Y&#40;0.125&#41;$</span>.</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$x &#61; 0.125^&#123;1/3&#125; &#61; 0.5$</span> and <span class="tex">$g&#39;&#40;0.5&#41; &#61; 3 \cdot 0.25 &#61; 0.75$</span>, so <span class="tex">$f_Y &#61; 1/0.75 &#61; 1.333$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1r.1u"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Problem 4</div><div class="quiz-q"><div class="markdown"><p><strong>Problem 4.</strong> The density <span class="tex">$f&#40;x&#41; &#61; c\,x$</span> on <span class="tex">$&#91;0, 2&#93;$</span>. Compute <span class="tex">$c$</span>.</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$\int_0^2 c\,x\,dx &#61; 2c &#61; 1$</span>, so <span class="tex">$c &#61; 1/2$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1y.1r.1t"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Problem 5</div><div class="quiz-q"><div class="markdown"><p><strong>Problem 5.</strong> The density <span class="tex">$f&#40;x&#41; &#61; 3x^2$</span> on <span class="tex">$&#91;0, 1&#93;$</span> is sampled by darts in the box <span class="tex">$&#91;0, 1&#93; \times &#91;0, 3&#93;$</span>. What fraction of the darts is kept?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>Area under <span class="tex">$f$</span>: 1. Area of the box: 3. Fraction <span class="tex">$1/3$</span>: three darts per sample on average.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1w.1r.1t"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Problem 6</div><div class="quiz-q"><div class="markdown"><p><strong>Problem 6.</strong> <span class="tex">$U$</span> is uniform on <span class="tex">$&#40;0, 1&#41;$</span>. Which of these is <strong>not</strong> uniform on <span class="tex">$&#40;0, 1&#41;$</span>?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p><span class="tex">$1 - U$</span></p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p><span class="tex">$U^2$</span></p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p><span class="tex">$F&#40;X&#41;$</span> for an exponential <span class="tex">$X$</span></p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p><span class="tex">$1 - U$</span> is uniform.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Right: squaring squeezes the axis near 0, so the values pile up there &#40;density <span class="tex">$1/&#40;2\sqrt y&#41;$</span>&#41;.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>The CDF values of any continuous distribution are uniform.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="Programming-exercises">Programming exercises</h3>
+<p><strong>Exercise 1 · Inversion.</strong> The density <span class="tex">$f&#40;x&#41; &#61; 2&#40;1 - x&#41;$</span> on <span class="tex">$&#91;0, 1&#93;$</span> has the CDF <span class="tex">$F&#40;x&#41; &#61; 1 - &#40;1 - x&#41;^2$</span>. Complete <code>tri_inv&#40;u&#41;</code> so that it returns <span class="tex">$F^&#123;-1&#125;&#40;u&#41;$</span>.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ex_tri(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 2 · Box–Muller.</strong> Complete <code>boxmuller&#40;u1, u2&#41;</code> so that it returns the pair <code>&#40;x1, x2&#41;</code> of the Box–Muller transform.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ex_bm(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 3 · Accept–reject.</strong> Complete <code>accept_reject&#40;f, fmax, n&#41;</code>: it returns a vector of <code>n</code> samples from a density <code>f</code> on <span class="tex">$&#91;0, 1&#93;$</span> with <span class="tex">$f&#40;x&#41; \le$</span> <code>fmax</code>, using darts in the box <span class="tex">$&#91;0, 1&#93; \times &#91;0, \text&#123;fmax&#125;&#93;$</span>.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ex_ar(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Further-reading">Further reading</h2>
+<ul>
+<li><p>L. Devroye, <em>Non-Uniform Random Variate Generation</em>, Springer, 1986. Free online: <a href="https://luc.devroye.org/rnbookindex.html">https://luc.devroye.org/rnbookindex.html</a>.</p>
+</li>
+<li><p>Julia documentation, <em>Random Numbers</em>: <a href="https://docs.julialang.org/en/v1/stdlib/Random/">https://docs.julialang.org/en/v1/stdlib/Random/</a>.</p>
+</li>
+<li><p>S. Vigna, <em>xoshiro / xoroshiro generators</em>: <a href="https://prng.di.unimi.it/">https://prng.di.unimi.it/</a>.</p>
+</li>
+</ul>
+<h2 id="References">References</h2>
+<ul>
+<li><p>I. F. Sbalzarini and C. Zechner, <em>Stochastic Modeling and Simulation</em>, lecture notes, TU Dresden, Faculty of Computer Science, and Center for Systems Biology Dresden, winter semester 2021/22, Chapter 2.</p>
+</li>
+</ul>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><style>
+.fg{margin:10px 0 6px}
+.fg svg.fig{display:block;max-width:100%;height:auto;background:#fff}
+.fg-cap{font-size:.9rem;color:#333;line-height:1.4;margin:6px 2px 0;max-width:720px}
+.fg-cap p{margin:0}
+.mcw{border:1px solid #e3e3df;border-radius:4px;padding:8px 8px 6px;background:#fff;margin:10px 0}
+.mc-row{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+.mc-row canvas{display:block}
+.mc-bar{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin:4px 0 6px;font:13px system-ui,sans-serif;color:#333}
+.mc-bar button{font:inherit;padding:3px 12px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.mc-bar button.mc-play{min-width:84px;border-color:#4477AA;color:#2a4a6e}
+.mc-bar select{font:inherit;padding:1px 4px;max-width:330px}
+.mc-bar input[type=range]{vertical-align:middle;accent-color:#4477AA}
+.mc-tabs{display:flex;gap:0;margin:0 0 6px;font:13px system-ui,sans-serif}
+.mc-tabs button{font:inherit;padding:5px 14px;border:1px solid #cfcfca;background:#fafaf8;cursor:pointer;margin-right:-1px}
+.mc-tabs button.on{background:#4477AA;border-color:#4477AA;color:#fff}
+.mc-read{font:13.5px/1.5 system-ui,sans-serif;color:#333;min-height:2.9em;margin-top:2px}
+.quiz{border:1px solid #e3e3df;border-radius:4px;padding:10px 14px;margin:14px 0;background:#fdfdfc}
+.quiz-head{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:#AA3377;margin-bottom:4px}
+.quiz-q p{margin:2px 0 6px}
+.quiz-opt{display:flex;gap:10px;align-items:baseline;border:1px solid #e3e3df;border-radius:4px;padding:5px 10px;margin:6px 0;cursor:pointer;background:#fff}
+.quiz-opt:hover{border-color:#4477AA}
+.quiz-opt p,.quiz-fb p{margin:0}
+.quiz-key{font-weight:700;color:#8c8c8c;min-width:1.2em}
+.quiz-opt.right{border-color:#228833;background:#eef6f0}
+.quiz-opt.wrong{border-color:#CC3311;background:#fbf1ee}
+.quiz-fb{border-radius:3px;padding:7px 12px;margin:6px 0 2px;font-size:.95rem}
+.quiz-fb.yes{background:#eef6f0;border-left:3px solid #228833}
+.quiz-fb.no{background:#fbf1ee;border-left:3px solid #CC3311}
+.quiz-num input{font:inherit;padding:3px 8px;border:1px solid #cfcfca;border-radius:3px}
+.quiz-num button{padding:2px 10px;cursor:pointer}
+.pc{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fafaf7;border:1px solid #e0e0da;border-radius:4px;padding:6px 0;min-width:300px;max-width:470px;color:#1b1b1b}
+.pc-head{font:700 .72rem system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#3d4a5c;padding:0 10px 4px}
+.pc-ln{position:relative;padding:0 10px 0 34px;white-space:pre}
+.pc-no{position:absolute;left:8px;color:#a0a09a;z-index:1}
+.pc-ln code{position:relative;z-index:1;font:inherit;background:none;padding:0}
+.mc-col{display:flex;flex-direction:column;gap:4px;width:322px}
+.mc-col canvas{display:block}
+.mc-eq{font:14px/1.6 "Latin Modern Math","STIX Two Math","Cambria Math",Georgia,serif;color:#222;margin:4px 4px 2px;padding:5px 10px;background:#f7f7f4;border-left:3px solid #AA3377}
+.pc.pc-fig{min-width:0;max-width:none;width:322px;box-sizing:border-box;font-size:11.6px;line-height:1.5;padding:5px 0}
+.pc-ln.pc-on{background:#fde9d6}
+.pc-ln.pc-on .pc-no{color:#EE7733;font-weight:700}
+.pc-ln code sub{font-size:.75em}
+.fill{border:1px solid #e3e3df;border-radius:4px;padding:10px 14px;margin:14px 0;background:#fdfdfc}
+.fill .pc{max-width:none}
+.fill select{font:inherit;font-size:.95em;padding:0 2px;border:1px solid #b9b9b3;border-radius:3px;background:#fffbe9}
+.fill select.right{border-color:#228833;background:#eef6f0}
+.fill select.wrong{border-color:#CC3311;background:#fbf1ee}
+.fill-list{margin:4px 0;padding-left:1.4em;line-height:1.9}
+.fill-bar{margin-top:8px;display:flex;gap:10px;align-items:center;font-size:.92rem}
+.fill-bar button{padding:2px 10px;cursor:pointer}
+.mc-log2{font:12.5px/1.5 system-ui,sans-serif;color:#222;background:#fafaf7;border:1px solid #e0e0da;border-left:3px solid #EE7733;border-radius:3px;padding:4px 8px;min-height:2.9em}
+.mc-log2 sub{font-size:.75em}
+.mc-hint{color:#777;font-size:12.5px}
+.tf-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border:1px solid #e3e3df;border-radius:4px;padding:5px 10px;margin:6px 0;background:#fff}
+.tf-row p{margin:0}
+.tf-b button{padding:1px 10px;margin-left:4px;cursor:pointer}
+.tf-fb{grid-column:1/3;font-size:.93rem;color:#333;padding:3px 0 1px}
+.tf-fb::before{content:attr(data-v) " ";font-weight:700}
+.tf-row.right{border-color:#228833;background:#eef6f0}
+.tf-row.wrong{border-color:#CC3311;background:#fbf1ee}
+.gal{margin:6px 0 2px}
+.gal-row{display:grid;grid-template-columns:1fr 110px;gap:2px 10px;align-items:center;border:1px solid #e3e3df;border-radius:4px;padding:4px 10px;margin:4px 0;font:13px system-ui,sans-serif}
+.gal-row select{font:inherit}
+.gal-why{grid-column:1/3;font-size:12.5px;color:#333}
+.gal-why::before{content:"answer: " attr(data-v) " · ";font-weight:700}
+.gal-row.right{border-color:#228833;background:#eef6f0}
+.gal-row.wrong{border-color:#CC3311;background:#fbf1ee}
+.mc-col3{display:flex;flex-direction:column;width:158px;gap:2px}
+.mc-head3{font:700 12px system-ui,sans-serif}
+.mc-log3{font:11.5px/1.45 system-ui,sans-serif;color:#222;min-height:4.4em}
+.mc-log3 sub{font-size:.75em}
+.mc-in-text{font:13px ui-monospace,Menlo,monospace;padding:2px 6px}
+.mc-read sub,.mc-eq sub{font-size:.75em}
+.pluto-docs-binding{display:none}
+pluto-output table td,pluto-output table th{font-family:inherit !important;font-size:.95rem}
+.fg-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start}
+.pl{border:1px solid #e3e3df;border-radius:4px;padding:8px 4px 6px;background:#fff;margin:8px 0}
+.pl-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font:13px system-ui,sans-serif}
+.pl-bar button,.pn-b,.mc-btn{font:13px system-ui,sans-serif;padding:2px 10px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.pl-bar input[type=range]{flex:1;min-width:160px;accent-color:#4477AA}
+.pl-read{font:13px system-ui,sans-serif;color:#333;min-height:1.4em;margin-top:4px}
+.mc-bar input[type=number]{font:13px system-ui,sans-serif;padding:1px 4px;border:1px solid #cfcfca;border-radius:3px;width:4.2em}
+.mc-bar input[type=checkbox]{accent-color:#4477AA}
+.mc-math{font:13px/1.5 system-ui,sans-serif;margin:4px 2px}
+.drawpad button{font:13px system-ui,sans-serif;padding:1px 8px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.admonition.tasks{border-color:#6a4c93;background:#f4f1f8}
+.admonition.tasks>.admonition-title{background:#6a4c93;color:#fff}
+.admonition.situation{border-color:#b0651a;background:#fdf6ee}
+.admonition.situation>.admonition-title{background:#b0651a;color:#fff}
+.mcw.mcw-plain{border:none;padding:0;background:none;margin:4px 0}
+.cq{border:1px solid #e3e3df;border-radius:4px;background:#fdfdfc;margin:10px 0;padding:6px 0 8px}
+.cq-code{font:13.5px/1.7 JuliaMono,ui-monospace,Menlo,Consolas,monospace;background:#fffefa;border-top:1px solid #efeee8;border-bottom:1px solid #efeee8;padding:5px 0;color:#1b1b1b;overflow-x:auto}
+.cq-ln{position:relative;padding:0 12px 0 36px;white-space:pre}
+.cq-no{position:absolute;left:8px;width:18px;text-align:right;color:#b4b4ae;font-size:11.5px}
+.cq-in{font:inherit;padding:0 5px;border:1px solid #b9b9b3;border-radius:3px;background:#fffbe9;color:#1b1b1b;max-width:calc(100% - 4ch)}
+.cq-in:focus{outline:2px solid #4477AA55;border-color:#4477AA}
+.cq-bar{display:flex;gap:10px;align-items:center;padding:7px 12px 0;font:13px system-ui,sans-serif;color:#666}
+.cq-run{font:13px system-ui,sans-serif;padding:2px 12px;border:1px solid #4477AA;color:#2a4a6e;border-radius:3px;background:#fafaf8;cursor:pointer}
+.cq-out{padding:0 12px}
+.cq-out:empty{display:none}
+.cq-out .admonition{margin:8px 0 4px}
+.cq-err{white-space:pre-wrap;margin:0;font:12.5px JuliaMono,ui-monospace,monospace}
+.cq-demo{padding:0}
+.cq-demo .cq-code{border-top:none}
+.cq-demo .cq-bar{padding:5px 12px}
+.cq-res{padding:5px 12px;border-bottom:1px solid #efeee8;font:13px/1.5 JuliaMono,ui-monospace,monospace;color:#333;min-height:1.4em}
+.cq-res pre{margin:0;white-space:pre-wrap;font:inherit;background:none;padding:0}
+.cq-res .fg{margin:0}
+.fill-bar{display:flex;gap:10px;align-items:center;margin-top:8px;font:13px system-ui,sans-serif}
+.fill-bar button{font:13px system-ui,sans-serif;padding:2px 10px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.quiz-fb[hidden]{display:none}
+
+
+.og{border:1px solid #e3e3df;border-radius:6px;padding:12px 14px;margin:10px 0;font-family:system-ui,sans-serif}
+.og-top{display:flex;justify-content:space-between;font-size:14px}
+.og-opts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.og-opts button{padding:5px 10px;border:1px solid #cfcfca;border-radius:4px;background:#fff;cursor:pointer;font:inherit;font-size:13.5px}
+.og-opts button.ok{border-color:#228833;background:#eef6f0}.og-opts button.no{border-color:#CC3311;background:#fbf1ee}
+.og-fb{min-height:1.6em;font-weight:600;font-size:14px;margin-bottom:6px}
+
+
+.pc-ln{position:relative;padding:0 10px 0 34px;white-space:pre}
+.pc-no{position:absolute;left:8px;color:#a0a09a;z-index:1}
+.pc-ln code{position:relative;z-index:1;font:inherit;background:none;padding:0}
+.pc-mark{position:absolute;left:0;right:0;top:0;bottom:0;background:#e3ecf8;border-left:3px solid #4477AA;z-index:0}
+
+
+.admonition.notation{border-color:#1f5aa6;background:#f3f6fb}
+ol.rvq li{margin:3px 0}
+ol.rvq li span{display:inline-block;min-width:390px}
+.rk-keys{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.rk-key{font:inherit;min-width:46px;padding:10px 4px;font-size:14px;border:1px solid #bbb;border-radius:6px;background:#fbfaf6;cursor:pointer}
+.rk-black{background:#3a3a3a;color:#fff;border-color:#3a3a3a}
+.pg-coins{display:flex;flex-wrap:wrap;gap:3px;min-height:34px;padding:6px;border:1px solid #e3e3df;border-radius:4px;background:#fafaf7;margin:6px 0}
+.pg-coin{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:600 13px ui-monospace,monospace;border:2px solid #999;background:#fff}
+.pg-coin.h{background:#e8c547}
+.mc-bar button.on{background:#1f5aa6;color:#fff;border-color:#1f5aa6}
+.cs-in{width:100%;max-width:680px;font:14px ui-monospace,monospace;padding:6px;box-sizing:border-box}
+.drawpad button.on{background:#1f5aa6;color:#fff;border-color:#1f5aa6}
+
+
+
+.mc-form{width:204px;box-sizing:border-box;padding:2px 4px;font:12px/1.55 system-ui,sans-serif;color:#222}
+.mc-form sub{font-size:.75em}
+.mc-keys{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 2px 2px;font:12px system-ui,sans-serif;color:#333}
+.mc-key{display:inline-flex;align-items:center;gap:6px}
+.mc-key-line{display:inline-block;width:22px;border-top:2.5px solid #888}
+.mc-side{width:330px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.mc-side-h{font:700 13px system-ui,sans-serif}
+.mc-log{font:12.5px/1.5 system-ui,sans-serif;color:#222;min-height:4.6em}
+.mc-log sub{font-size:.75em}
+.mc-x{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px}
+.cq-head{font:700 .72rem system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#3d4a5c;margin:0 0 4px}
+.cq-note{font:12.5px system-ui,sans-serif;color:#555;margin-left:8px}
+@media (prefers-color-scheme: dark) {
+	.mcw,.quiz,.fill,.cq{color-scheme:light;color:#222;--pluto-output-color:#222;--pluto-output-h-color:#222;--black:#222;--white:#fff}
+	.mcw,.quiz,.fill{background:#fbfbf9;border-color:#4a4a4a}
+	.mcw.mcw-plain{background:#fbfbf9;border:1px solid #4a4a4a;padding:6px 8px}
+	.mcw a,.quiz a,.fill a{color:#2a4a6e}
+	.mcw svg,.mcw canvas,.mcw img{filter:none !important}
+	mjx-container [fill="#4477AA" i]{fill:#7EA6D9;stroke:#7EA6D9}
+	mjx-container [fill="#228833" i]{fill:#5DBB6E;stroke:#5DBB6E}
+	mjx-container [fill="#EE7733" i]{fill:#F39A5B;stroke:#F39A5B}
+	mjx-container [fill="#AA3377" i]{fill:#D9709F;stroke:#D9709F}
+	mjx-container [fill="#009988" i]{fill:#3CC0B0;stroke:#3CC0B0}
+	mjx-container [fill="#CC3311" i]{fill:#EE6650;stroke:#EE6650}
+	mjx-container [fill="#999999" i]{fill:#B0B0B0;stroke:#B0B0B0}
+	mjx-container [fill="#1f5aa6" i]{fill:#7EA6D9;stroke:#7EA6D9}
+	mjx-container [fill="#2f7d55" i]{fill:#5DBB6E;stroke:#5DBB6E}
+	mjx-container [fill="#6a4c93" i]{fill:#A88BD6;stroke:#A88BD6}
+	mjx-container [fill="#d9730d" i]{fill:#F39A5B;stroke:#F39A5B}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#4477AA" i]{fill:#4477AA;stroke:#4477AA}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#228833" i]{fill:#228833;stroke:#228833}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#EE7733" i]{fill:#EE7733;stroke:#EE7733}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#AA3377" i]{fill:#AA3377;stroke:#AA3377}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#009988" i]{fill:#009988;stroke:#009988}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#CC3311" i]{fill:#CC3311;stroke:#CC3311}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#999999" i]{fill:#999999;stroke:#999999}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#1f5aa6" i]{fill:#1f5aa6;stroke:#1f5aa6}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#2f7d55" i]{fill:#2f7d55;stroke:#2f7d55}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#6a4c93" i]{fill:#6a4c93;stroke:#6a4c93}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#d9730d" i]{fill:#d9730d;stroke:#d9730d}
+}
+</style></div></pluto-output></pluto-cell>
+</pluto-notebook>
+<nav class="pn"><a class="pn-prev" href="chapter-1.html">← Chapter 1: Random Variables and Distributions</a><a class="pn-next" href="chapter-3.html">Chapter 3: Discrete-Time Markov Chains →</a></nav>
+</main>
+<footer class="cf"><p>Following the lecture notes <i>Stochastic Modeling and Simulation</i> by I. F. Sbalzarini and C. Zechner, Technische Universität Dresden.</p></footer>
+</body></html>

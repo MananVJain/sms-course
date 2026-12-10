@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5: Variance Reduction | Stochastic Modeling and Simulation</title>
+<meta name="robots" content="noarchive">
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../assets/pluto/editor.c7bb3e0f.css">
+<link rel="stylesheet" href="../assets/pluto/editor.9a2507c4.css">
+<link rel="stylesheet" href="../assets/pluto/editor.f6933b66.css">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/theme.js"></script>
+<script>window.MathJax = { options: { ignoreHtmlClass: "no-MαθJax", processHtmlClass: "tex" }, tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], tags: "none" }, svg: { fontCache: "global" } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+<script src="../assets/mc-chapter-5.js"></script>
+<script defer src="../assets/runtime.js"></script>
+</head>
+<body class="course-chapter no-MαθJax">
+<header class="cb"><div class="cb-in">
+<a class="cb-home" href="../index.html">Stochastic Modeling and Simulation</a>
+<nav class="cb-nav"><a href="chapter-4.html" title="Chapter 4: Monte Carlo Methods">← Previous</a><details class="cb-menu"><summary>Chapter 5 ▾</summary><ul><li><a href="chapter-0.html">Chapter 0: Introduction</a></li><li><a href="chapter-1.html">Chapter 1: Random Variables and Distributions</a></li><li><a href="chapter-2.html">Chapter 2: Random Variate Generation</a></li><li><a href="chapter-3.html">Chapter 3: Discrete-Time Markov Chains</a></li><li><a href="chapter-4.html">Chapter 4: Monte Carlo Methods</a></li><li><span class="cur" aria-current="page">Chapter 5: Variance Reduction</span></li><li><a href="chapter-6.html">Chapter 6: Markov Chain Monte Carlo and the Gibbs Sampler</a></li><li><a href="chapter-7.html">Chapter 7: The Metropolis–Hastings Algorithm</a></li></ul></details><a href="chapter-6.html" title="Chapter 6: Markov Chain Monte Carlo and the Gibbs Sampler">Next →</a><button class="theme-switch" type="button"></button></nav>
+</div></header>
+<p class="narrow-note">These chapters are designed for a computer screen. On a phone the figures are reduced in size; a larger screen is recommended.</p>
+<main class="nb"><pluto-notebook>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h1 id="Chapter-5:-Variance-Reduction">Chapter 5: Variance Reduction</h1>
+<p><em>Stochastic Modeling and Simulation</em></p>
+<p>Colours: <span class="tex">$\textcolor&#123;#EE7733&#125;&#123;\text&#123;orange&#125;&#125;$</span> random samples, <span class="tex">$\textcolor&#123;#4477AA&#125;&#123;\text&#123;blue&#125;&#125;$</span> exact values, <span class="tex">$\textcolor&#123;#228833&#125;&#123;\text&#123;green&#125;&#125;$</span> sampling domain and proposal density, <span class="tex">$\textcolor&#123;#009988&#125;&#123;\text&#123;teal&#125;&#125;$</span> antithetic, <span class="tex">$\textcolor&#123;#AA3377&#125;&#123;\text&#123;purple&#125;&#125;$</span> conditional expectations.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><script type="text/pluto">
+	
+// Load the library for consistent smooth scrolling
+const {default: scrollIntoView} = await import("data:text/javascript;base64,dmFyIFE9ZT0+Im9iamVjdCI9PXR5cGVvZiBlJiZudWxsIT1lJiYxPT09ZS5ub2RlVHlwZSxVPShlLHQpPT4oIXR8fCJoaWRkZW4iIT09ZSkmJiJ2aXNpYmxlIiE9PWUmJiJjbGlwIiE9PWUsQT0oZSx0KT0+e2lmKGUuY2xpZW50SGVpZ2h0PGUuc2Nyb2xsSGVpZ2h0fHxlLmNsaWVudFdpZHRoPGUuc2Nyb2xsV2lkdGgpe2xldCBsPWdldENvbXB1dGVkU3R5bGUoZSxudWxsKTtyZXR1cm4gVShsLm92ZXJmbG93WSx0KXx8VShsLm92ZXJmbG93WCx0KXx8KGU9PntsZXQgdD0oZT0+e2lmKCFlLm93bmVyRG9jdW1lbnR8fCFlLm93bmVyRG9jdW1lbnQuZGVmYXVsdFZpZXcpcmV0dXJuIG51bGw7dHJ5e3JldHVybiBlLm93bmVyRG9jdW1lbnQuZGVmYXVsdFZpZXcuZnJhbWVFbGVtZW50fWNhdGNoe3JldHVybiBudWxsfX0pKGUpO3JldHVybiEhdCYmKHQuY2xpZW50SGVpZ2h0PGUuc2Nyb2xsSGVpZ2h0fHx0LmNsaWVudFdpZHRoPGUuc2Nyb2xsV2lkdGgpfSkoZSl9cmV0dXJuITF9LFg9KGUsdCxsLG8sbixyLGkscyk9PnI8ZSYmaT50fHxyPmUmJmk8dD8wOnI8PWUmJnM8PWx8fGk+PXQmJnM+PWw/ci1lLW86aT50JiZzPGx8fHI8ZSYmcz5sP2ktdCtuOjAsJD1lPT5lLnBhcmVudEVsZW1lbnQ/PyhlLmdldFJvb3ROb2RlKCkuaG9zdHx8bnVsbCksdHQ9KGUsdCk9Pnt2YXIgbCxvLG4scjtpZih0eXBlb2YgZG9jdW1lbnQ+InUiKXJldHVybltdO2xldHtzY3JvbGxNb2RlOmksYmxvY2s6cyxpbmxpbmU6YSxib3VuZGFyeTpoLHNraXBPdmVyZmxvd0hpZGRlbkVsZW1lbnRzOnV9PXQsZz0iZnVuY3Rpb24iPT10eXBlb2YgaD9oOmU9PmUhPT1oO2lmKCFRKGUpKXRocm93IFR5cGVFcnJvcigiSW52YWxpZCB0YXJnZXQiKTtsZXQgdj1kb2N1bWVudC5zY3JvbGxpbmdFbGVtZW50fHxkb2N1bWVudC5kb2N1bWVudEVsZW1lbnQsbT1bXSx3PWU7Zm9yKDtRKHcpJiZnKHcpOyl7aWYoKHc9JCh3KSk9PT12KXttLnB1c2godyk7YnJlYWt9bnVsbCE9dyYmdz09PWRvY3VtZW50LmJvZHkmJkEodykmJiFBKGRvY3VtZW50LmRvY3VtZW50RWxlbWVudCl8fG51bGwhPXcmJkEodyx1KSYmbS5wdXNoKHcpfWxldCBXPW51bGwhPShvPW51bGw9PShsPXdpbmRvdy52aXN1YWxWaWV3cG9ydCk/dm9pZCAwOmwud2lkdGgpP286aW5uZXJXaWR0aCxIPW51bGwhPShyPW51bGw9PShuPXdpbmRvdy52aXN1YWxWaWV3cG9ydCk/dm9pZCAwOm4uaGVpZ2h0KT9yOmlubmVySGVpZ2h0LHtzY3JvbGxYOl8sc2Nyb2xsWTp4fT13aW5kb3cse2hlaWdodDpFLHdpZHRoOlQsdG9wOk4scmlnaHQ6TCxib3R0b206WSxsZWZ0OkN9PWUuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCksUj0ic3RhcnQiPT09c3x8Im5lYXJlc3QiPT09cz9OOiJlbmQiPT09cz9ZOk4rRS8yLFY9ImNlbnRlciI9PT1hP0MrVC8yOiJlbmQiPT09YT9MOkMsQj1bXTtmb3IobGV0IEQ9MDtEPG0ubGVuZ3RoO0QrKyl7bGV0IE89bVtEXSx7aGVpZ2h0Omosd2lkdGg6SSx0b3A6UyxyaWdodDpxLGJvdHRvbTp6LGxlZnQ6Rn09Ty5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTtpZigiaWYtbmVlZGVkIj09PWkmJk4+PTAmJkM+PTAmJlk8PUgmJkw8PVcmJk4+PVMmJlk8PXomJkM+PUYmJkw8PXEpYnJlYWs7bGV0IEc9Z2V0Q29tcHV0ZWRTdHlsZShPKSxKPXBhcnNlSW50KEcuYm9yZGVyTGVmdFdpZHRoLDEwKSxLPXBhcnNlSW50KEcuYm9yZGVyVG9wV2lkdGgsMTApLFA9cGFyc2VJbnQoRy5ib3JkZXJSaWdodFdpZHRoLDEwKSxaPXBhcnNlSW50KEcuYm9yZGVyQm90dG9tV2lkdGgsMTApLGVlPTAsZXQ9MCxlbD0ib2Zmc2V0V2lkdGgiaW4gTz9PLm9mZnNldFdpZHRoLU8uY2xpZW50V2lkdGgtSi1QOjAsZW89Im9mZnNldEhlaWdodCJpbiBPP08ub2Zmc2V0SGVpZ2h0LU8uY2xpZW50SGVpZ2h0LUstWjowLGVuPSJvZmZzZXRXaWR0aCJpbiBPPzA9PT1PLm9mZnNldFdpZHRoPzA6SS9PLm9mZnNldFdpZHRoOjAsZXI9Im9mZnNldEhlaWdodCJpbiBPPzA9PT1PLm9mZnNldEhlaWdodD8wOmovTy5vZmZzZXRIZWlnaHQ6MDtpZih2PT09TyllZT0ic3RhcnQiPT09cz9SOiJlbmQiPT09cz9SLUg6Im5lYXJlc3QiPT09cz9YKHgseCtILEgsSyxaLHgrUix4K1IrRSxFKTpSLUgvMixldD0ic3RhcnQiPT09YT9WOiJjZW50ZXIiPT09YT9WLVcvMjoiZW5kIj09PWE/Vi1XOlgoXyxfK1csVyxKLFAsXytWLF8rVitULFQpLGVlPU1hdGgubWF4KDAsZWUreCksZXQ9TWF0aC5tYXgoMCxldCtfKTtlbHNle2VlPSJzdGFydCI9PT1zP1ItUy1LOiJlbmQiPT09cz9SLXorWitlbzoibmVhcmVzdCI9PT1zP1goUyx6LGosSyxaK2VvLFIsUitFLEUpOlItKFMrai8yKStlby8yLGV0PSJzdGFydCI9PT1hP1YtRi1KOiJjZW50ZXIiPT09YT9WLShGK0kvMikrZWwvMjoiZW5kIj09PWE/Vi1xK1ArZWw6WChGLHEsSSxKLFArZWwsVixWK1QsVCk7bGV0e3Njcm9sbExlZnQ6ZWksc2Nyb2xsVG9wOmVkfT1PO2VlPU1hdGgubWF4KDAsTWF0aC5taW4oZWQrZWUvZXIsTy5zY3JvbGxIZWlnaHQtai9lcitlbykpLGV0PU1hdGgubWF4KDAsTWF0aC5taW4oZWkrZXQvZW4sTy5zY3JvbGxXaWR0aC1JL2VuK2VsKSksUis9ZWQtZWUsVis9ZWktZXR9Qi5wdXNoKHtlbDpPLHRvcDplZSxsZWZ0OmV0fSl9cmV0dXJuIEJ9LGY9ZT0+e3ZhciB0O3JldHVybiExPT09ZT97YmxvY2s6ImVuZCIsaW5saW5lOiJuZWFyZXN0In06KHQ9ZSk9PT1PYmplY3QodCkmJjAhPT1PYmplY3Qua2V5cyh0KS5sZW5ndGg/ZTp7YmxvY2s6InN0YXJ0IixpbmxpbmU6Im5lYXJlc3QifX07ZnVuY3Rpb24gYyhlLHQpe3ZhciBsO2lmKCFlLmlzQ29ubmVjdGVkfHwhKGU9PntsZXQgdD1lO2Zvcig7dCYmdC5wYXJlbnROb2RlOyl7aWYodC5wYXJlbnROb2RlPT09ZG9jdW1lbnQpcmV0dXJuITA7dD10LnBhcmVudE5vZGUgaW5zdGFuY2VvZiBTaGFkb3dSb290P3QucGFyZW50Tm9kZS5ob3N0OnQucGFyZW50Tm9kZX1yZXR1cm4hMX0pKGUpKXJldHVybjtpZigib2JqZWN0Ij09dHlwZW9mKGw9dCkmJiJmdW5jdGlvbiI9PXR5cGVvZiBsLmJlaGF2aW9yKXJldHVybiB0LmJlaGF2aW9yKHR0KGUsdCkpO2xldCBvPSJib29sZWFuIj09dHlwZW9mIHR8fG51bGw9PXQ/dm9pZCAwOnQuYmVoYXZpb3I7Zm9yKGxldHtlbDpuLHRvcDpyLGxlZnQ6aX1vZiB0dChlLGYodCkpKW4uc2Nyb2xsKHt0b3A6cixsZWZ0OmksYmVoYXZpb3I6b30pfXZhciBkLHA9KCk9PihkfHwoZD0icGVyZm9ybWFuY2UiaW4gd2luZG93P3BlcmZvcm1hbmNlLm5vdy5iaW5kKHBlcmZvcm1hbmNlKTpEYXRlLm5vdyksZCgpKTtmdW5jdGlvbiBiKGUpe2xldCB0PU1hdGgubWluKChwKCktZS5zdGFydFRpbWUpL2UuZHVyYXRpb24sMSksbD1lLmVhc2UodCksbz1lLnN0YXJ0WCsoZS54LWUuc3RhcnRYKSpsLG49ZS5zdGFydFkrKGUueS1lLnN0YXJ0WSkqbDtlLm1ldGhvZChvLG4sdCxsKSxvIT09ZS54fHxuIT09ZS55P3JlcXVlc3RBbmltYXRpb25GcmFtZSgoKT0+YihlKSk6ZS5jYigpfWZ1bmN0aW9uIHkoZSx0LGwpe2xldCBvPWFyZ3VtZW50cy5sZW5ndGg+MyYmdm9pZCAwIT09YXJndW1lbnRzWzNdP2FyZ3VtZW50c1szXTo2MDAsbj1hcmd1bWVudHMubGVuZ3RoPjQmJnZvaWQgMCE9PWFyZ3VtZW50c1s0XT9hcmd1bWVudHNbNF06ZT0+MSstLWUqZSplKmUqZSxyPWFyZ3VtZW50cy5sZW5ndGg+NT9hcmd1bWVudHNbNV06dm9pZCAwLGk9YXJndW1lbnRzLmxlbmd0aD42P2FyZ3VtZW50c1s2XTp2b2lkIDAscz1lLnNjcm9sbExlZnQsYT1lLnNjcm9sbFRvcDtiKHtzY3JvbGxhYmxlOmUsbWV0aG9kKHQsbCxvLG4pe2xldCByPU1hdGguY2VpbCh0KSxzPU1hdGguY2VpbChsKTtlLnNjcm9sbExlZnQ9cixlLnNjcm9sbFRvcD1zLGk/Lih7dGFyZ2V0OmUsZWxhcHNlZDpvLHZhbHVlOm4sbGVmdDpyLHRvcDpzfSl9LHN0YXJ0VGltZTpwKCksc3RhcnRYOnMsc3RhcnRZOmEseDp0LHk6bCxkdXJhdGlvbjpvLGVhc2U6bixjYjpyfSl9dmFyIE09ZT0+ZSYmIWUuYmVoYXZpb3J8fCJzbW9vdGgiPT09ZS5iZWhhdmlvcixrPWZ1bmN0aW9uKGUsdCl7bGV0IGw9dHx8e307cmV0dXJuIE0obCk/YyhlLHtibG9jazpsLmJsb2NrLGlubGluZTpsLmlubGluZSxzY3JvbGxNb2RlOmwuc2Nyb2xsTW9kZSxib3VuZGFyeTpsLmJvdW5kYXJ5LHNraXBPdmVyZmxvd0hpZGRlbkVsZW1lbnRzOmwuc2tpcE92ZXJmbG93SGlkZGVuRWxlbWVudHMsYmVoYXZpb3I6ZT0+UHJvbWlzZS5hbGwoZS5yZWR1Y2UoKGUsdCk9PntsZXR7ZWw6byxsZWZ0Om4sdG9wOnJ9PXQsaT1vLnNjcm9sbExlZnQscz1vLnNjcm9sbFRvcDtyZXR1cm4gaT09PW4mJnM9PT1yP2U6Wy4uLmUsbmV3IFByb21pc2UoZT0+eShvLG4scixsLmR1cmF0aW9uLGwuZWFzZSwoKT0+ZSh7ZWw6byxsZWZ0OltpLG5dLHRvcDpbcyxyXX0pLGwub25TY3JvbGxDaGFuZ2UpKV19LFtdKSl9KTpQcm9taXNlLnJlc29sdmUoYyhlLHQpKX07ZXhwb3J0e2sgYXMgZGVmYXVsdH07")
+
+const indent = true
+const aside = true
+const title_text = "Contents"
+const include_definitions = false
+
+
+const tocNode = html`<nav class="plutoui-toc">
+	<header>
+	 <span class="toc-toggle open-toc"></span>
+	 <span class="toc-toggle closed-toc"></span>
+	 ${title_text}
+	</header>
+	<section></section>
+</nav>`
+
+tocNode.classList.toggle("aside", aside)
+tocNode.classList.toggle("indent", indent)
+
+
+const getParentCell = el => el.closest("pluto-cell")
+
+const getHeaders = () => {
+	const depth = Math.max(1, Math.min(6, 2)) // should be in range 1:6
+	const range = Array.from({length: depth}, (x, i) => i+1) // [1, ..., depth]
+	
+	const selector = [
+		...(include_definitions ? [
+			`pluto-notebook pluto-cell .pluto-docs-binding`, 
+			`pluto-notebook pluto-cell assignee:not(:empty)`, 
+		] : []),
+		...range.map(i => `pluto-notebook pluto-cell h${i}`)
+	].join(",")
+	return Array.from(document.querySelectorAll(selector)).filter(el => 
+		// exclude headers inside of a pluto-docs-binding block
+		!(el.nodeName.startsWith("H") && el.closest(".pluto-docs-binding")) && !el.classList.contains("no-toc")
+	)
+}
+
+
+const document_click_handler = (event) => {
+	const path = (event.path || event.composedPath())
+	const toc = path.find(elem => elem?.classList?.contains?.("toc-toggle"))
+	if (toc) {
+		event.stopImmediatePropagation()
+		toc.closest(".plutoui-toc").classList.toggle("hide")
+	}
+}
+
+document.addEventListener("click", document_click_handler)
+
+
+const header_to_index_entry_map = new Map()
+const currently_highlighted_set = new Set()
+
+const last_toc_element_click_time = { current: 0 }
+
+const intersection_callback = (ixs) => {
+	let on_top = ixs.filter(ix => ix.intersectionRatio > 0 && ix.intersectionRect.y < ix.rootBounds.height / 2)
+	if(on_top.length > 0){
+		currently_highlighted_set.forEach(a => a.classList.remove("in-view"))
+		currently_highlighted_set.clear()
+		on_top.slice(0,1).forEach(i => {
+			let div = header_to_index_entry_map.get(i.target)
+			div.classList.add("in-view")
+			currently_highlighted_set.add(div)
+			
+			/// scroll into view
+			/*
+			const toc_height = tocNode.offsetHeight
+			const div_pos = div.offsetTop
+			const div_height = div.offsetHeight
+			const current_scroll = tocNode.scrollTop
+			const header_height = tocNode.querySelector("header").offsetHeight
+			
+			const scroll_to_top = div_pos - header_height
+			const scroll_to_bottom = div_pos + div_height - toc_height
+			
+			// if we set a scrollTop, then the browser will stop any currently ongoing smoothscroll animation. So let's only do this if you are not currently in a smoothscroll.
+			if(Date.now() - last_toc_element_click_time.current >= 2000)
+				if(current_scroll < scroll_to_bottom){
+					tocNode.scrollTop = scroll_to_bottom
+				} else if(current_scroll > scroll_to_top){
+					tocNode.scrollTop = scroll_to_top
+				}
+			*/
+		})
+	}
+}
+let intersection_observer_1 = new IntersectionObserver(intersection_callback, {
+	root: null, // i.e. the viewport
+  	threshold: 1,
+	rootMargin: "-15px", // slightly smaller than the viewport
+	// delay: 100,
+})
+let intersection_observer_2 = new IntersectionObserver(intersection_callback, {
+	root: null, // i.e. the viewport
+  	threshold: 1,
+	rootMargin: "15px", // slightly larger than the viewport
+	// delay: 100,
+})
+
+const render = (elements) => {
+	header_to_index_entry_map.clear()
+	currently_highlighted_set.clear()
+	intersection_observer_1.disconnect()
+	intersection_observer_2.disconnect()
+
+		let last_level = `H1`
+	return html`${elements.map(h => {
+	const parent_cell = getParentCell(h)
+
+		let [className, title_el] = h.matches(`.pluto-docs-binding`) ? ["pluto-docs-binding-el", h.firstElementChild] : [h.nodeName, h]
+
+	const id = title_el.matches("assignee") ?
+		title_el.innerText.replace(/^const /, "") :
+		title_el.id ?
+		title_el.id :
+		parent_cell.id
+	
+	const inner_html = title_el.innerHTML
+		
+	const a = html`<a 
+		class="${className}" 
+		title="${title_el.innerText}"
+		href="#${id}"
+	>${inner_html}</a>`
+	/* a.onmouseover=()=>{
+		parent_cell.firstElementChild.classList.add(
+			'highlight-pluto-cell-shoulder'
+		)
+	}
+	a.onmouseout=() => {
+		parent_cell.firstElementChild.classList.remove(
+			'highlight-pluto-cell-shoulder'
+		)
+	} */
+		
+		
+	a.onclick=(e) => {
+		e.preventDefault();
+		history.replaceState(null, null, a.href)
+		last_toc_element_click_time.current = Date.now()
+		scrollIntoView(h, {
+			behavior: 'smooth', 
+			block: 'start',
+		}).then(() => 
+			// sometimes it doesn't scroll to the right place
+			// solution: try a second time!
+			scrollIntoView(h, {
+				behavior: 'smooth', 
+				block: 'start',
+			})
+	   )
+	}
+	   
+	// Remove any `id` attributes recursively, because they may interfere with linking-to-id using `#`
+	const removeIdAttributes = (el) => {
+		if (el && el.nodeType === 1) { // Element node
+			if (el.hasAttribute?.("id")) el.removeAttribute?.("id")
+			el.childNodes.forEach(removeIdAttributes)
+		}
+	}
+	removeIdAttributes(a)
+
+	// Remove Click-To-Copy-Header-ID feature
+	a.querySelectorAll("pluto-header-id-copy-wrapper").forEach(el => el.remove())
+
+	const row =  html`<div class="toc-row ${className} after-${last_level}">${a}</div>`
+		intersection_observer_1.observe(title_el)
+		intersection_observer_2.observe(title_el)
+		header_to_index_entry_map.set(title_el, row)
+
+	if(className.startsWith("H"))
+		last_level = className
+		
+	return row
+})}`
+}
+
+const invalidated = { current: false }
+
+const updateCallback = () => {
+	if (!invalidated.current) {
+		tocNode.querySelector("section").replaceWith(
+			html`<section>${render(getHeaders())}</section>`
+		)
+	}
+}
+updateCallback()
+setTimeout(updateCallback, 100)
+setTimeout(updateCallback, 1000)
+setTimeout(updateCallback, 5000)
+
+const notebook = document.querySelector("pluto-notebook")
+
+
+// We have a mutationobserver for each cell:
+const mut_observers = {
+	current: [],
+}
+
+const createCellObservers = () => {
+	mut_observers.current.forEach((o) => o.disconnect())
+	mut_observers.current = Array.from(notebook.querySelectorAll("pluto-cell")).map(el => {
+		const o = new MutationObserver(updateCallback)
+		o.observe(el, {attributeFilter: ["class"]})
+		return o
+	})
+}
+createCellObservers()
+
+// And one for the notebook's child list, which updates our cell observers:
+const notebookObserver = new MutationObserver(() => {
+	updateCallback()
+	createCellObservers()
+})
+notebookObserver.observe(notebook, {childList: true})
+
+// And finally, an observer for the document.body classList, to make sure that the toc also works when it is loaded during notebook initialization
+const bodyClassObserver = new MutationObserver(updateCallback)
+bodyClassObserver.observe(document.body, {attributeFilter: ["class"]})
+
+// Hide/show the ToC when the screen gets small
+let match_listener = () => {
+	const small = (tocNode.closest("pluto-editor") ?? document.body).scrollWidth < 1000
+	tocNode.classList.toggle("smallscreen", small)
+	tocNode.classList.toggle("hide", small)
+}
+for(let s of [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000]) {
+	let m = matchMedia(`(max-width: ${s}px)`)
+	m.addListener(match_listener)
+	invalidation.then(() => m.removeListener(match_listener))
+}
+match_listener()
+
+invalidation.then(() => {
+	invalidated.current = true
+	intersection_observer_1.disconnect()
+	intersection_observer_2.disconnect()
+	notebookObserver.disconnect()
+	bodyClassObserver.disconnect()
+	mut_observers.current.forEach((o) => o.disconnect())
+	document.removeEventListener("click", document_click_handler)
+})
+
+return tocNode
+</script>
+<style>
+@media not print {
+
+.plutoui-toc {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Cantarell, "Apple Color Emoji",
+		"Segoe UI Emoji", "Segoe UI Symbol", system-ui, sans-serif;
+	--main-bg-color: #fafafa;
+	--pluto-output-color: hsl(0, 0%, 36%);
+	--pluto-output-h-color: hsl(0, 0%, 21%);
+	--sidebar-li-active-bg: rgb(235, 235, 235);
+	--icon-filter: unset;
+}
+
+@media (prefers-color-scheme: dark) {
+	.plutoui-toc {
+		--main-bg-color: #303030;
+		--pluto-output-color: hsl(0, 0%, 90%);
+		--pluto-output-h-color: hsl(0, 0%, 97%);
+		--sidebar-li-active-bg: rgb(82, 82, 82);
+		--icon-filter: invert(1);
+	}
+}
+
+.plutoui-toc.aside {
+	color: var(--pluto-output-color);
+	position: fixed;
+	right: 1rem;
+	top: 5rem;
+	width: min(80vw, 300px);
+	padding: 0.5rem;
+	padding-top: 0em;
+	
+	border-radius: 10px;
+	max-height: calc(100vh - 5rem - 90px);
+	overflow: auto;
+	z-index: 40;
+	background-color: var(--main-bg-color);
+	transition: transform 300ms cubic-bezier(0.18, 0.89, 0.45, 1.12);
+}
+
+.plutoui-toc.smallscreen:not(.hide) {
+	box-shadow: 0 0 11px 0px #00000010;
+}
+
+.plutoui-toc.aside.hide {
+	transform: translateX(calc(100% - 28px));
+	color: transparent;
+}
+.plutoui-toc.aside.hide section {
+	display: none;
+}
+.plutoui-toc.aside.hide header {
+	margin-bottom: 0em;
+	padding-bottom: 0em;
+	border-bottom: none;
+}
+}  
+.plutoui-toc.aside.hide .open-toc,
+.plutoui-toc.aside:not(.hide) .closed-toc,
+.plutoui-toc:not(.aside) .closed-toc {
+	display: none;
+}
+
+@media (prefers-reduced-motion) {
+  .plutoui-toc.aside {
+	transition-duration: 0s;
+  }
+}
+
+.toc-toggle {
+	cursor: pointer;
+    padding: 1em;
+    margin: -1em;
+    margin-right: -0.7em;
+    line-height: 1em;
+    display: flex;
+}
+
+.toc-toggle::before {
+    content: "";
+    display: inline-block;
+    height: 1em;
+    width: 1em;
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/list-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LW88L3RpdGxlPjxsaW5lIHgxPSIxNjAiIHkxPSIxNDQiIHgyPSI0NDgiIHkyPSIxNDQiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGxpbmUgeDE9IjE2MCIgeTE9IjI1NiIgeDI9IjQ0OCIgeTI9IjI1NiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48bGluZSB4MT0iMTYwIiB5MT0iMzY4IiB4Mj0iNDQ4IiB5Mj0iMzY4IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjxjaXJjbGUgY3g9IjgwIiBjeT0iMTQ0IiByPSIxNiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjI1NiIgcj0iMTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGNpcmNsZSBjeD0iODAiIGN5PSIzNjgiIHI9IjE2IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjwvc3ZnPg==");
+    background-size: 1em;
+	filter: var(--icon-filter);
+}
+
+.aside .toc-toggle.open-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-forward-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI2OCAxMTIgNDEyIDI1NiAyNjggNDAwIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIzOTIiIHkxPSIyNTYiIHgyPSIxMDAiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+.aside .toc-toggle.closed-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-back-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI0NCA0MDAgMTAwIDI1NiAyNDQgMTEyIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIxMjAiIHkxPSIyNTYiIHgyPSI0MTIiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+
+
+
+.plutoui-toc header {
+	display: flex;
+	align-items: center;
+	gap: .3em;
+	font-size: 1.5em;
+	
+	margin-bottom: 0.4em;
+	padding: 0.5rem;
+	margin-left: 0;
+	margin-right: 0;
+	font-weight: bold;
+	
+	position: sticky;
+	top: 0px;
+	background: var(--main-bg-color);
+	z-index: 41;
+}
+.plutoui-toc.aside header {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+.plutoui-toc section .toc-row {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding: .1em;
+	border-radius: .2em;
+}
+
+.plutoui-toc section .toc-row.H1 {
+	margin-top: 1em;
+}
+
+
+.plutoui-toc.aside section .toc-row.in-view {
+	background: var(--sidebar-li-active-bg);
+}
+
+
+	
+.highlight-pluto-cell-shoulder {
+	background: rgba(0, 0, 0, 0.05);
+	background-clip: padding-box;
+}
+
+.plutoui-toc section a {
+	text-decoration: none;
+	font-weight: normal;
+	color: var(--pluto-output-color);
+}
+.plutoui-toc section a:hover {
+	color: var(--pluto-output-h-color);
+}
+
+.plutoui-toc.indent section a.H1 {
+	font-weight: 700;
+	line-height: 1em;
+}
+
+.plutoui-toc.indent section .after-H2 a { padding-left: 10px; }
+.plutoui-toc.indent section .after-H3 a { padding-left: 20px; }
+.plutoui-toc.indent section .after-H4 a { padding-left: 30px; }
+.plutoui-toc.indent section .after-H5 a { padding-left: 40px; }
+.plutoui-toc.indent section .after-H6 a { padding-left: 50px; }
+
+.plutoui-toc.indent section a.H1 { padding-left: 0px; }
+.plutoui-toc.indent section a.H2 { padding-left: 10px; }
+.plutoui-toc.indent section a.H3 { padding-left: 20px; }
+.plutoui-toc.indent section a.H4 { padding-left: 30px; }
+.plutoui-toc.indent section a.H5 { padding-left: 40px; }
+.plutoui-toc.indent section a.H6 { padding-left: 50px; }
+
+
+.plutoui-toc.indent section a.pluto-docs-binding-el,
+.plutoui-toc.indent section a.ASSIGNEE
+	{
+	font-family: JuliaMono, monospace;
+	font-size: .8em;
+	
+	font-weight: 700;
+    font-style: italic;
+	color: var(--cm-var-color); 
+}
+.plutoui-toc.indent section a.pluto-docs-binding-el::before,
+.plutoui-toc.indent section a.ASSIGNEE::before
+	{
+	content: "> ";
+	opacity: .3;
+}
+</style>
+</div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>The standard deviation of the Monte Carlo estimator of Chapter 4 decreases only as <span class="tex">$\sigma_f/\sqrt&#123;N&#125;$</span>: one more correct digit costs one hundred times as many samples. This chapter reduces <span class="tex">$\sigma_f$</span> instead of increasing <span class="tex">$N$</span>. It uses two techniques: antithetic variates, which pair negatively correlated samples, and Rao–Blackwellization, which replaces a random quantity by its conditional expectation.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="5.1-The-problem">5.1 The problem</h2>
+<p>A water authority must determine the volume of water in its reservoir &#40;Figure 5.1&#41;. The volume <span class="tex">$\textcolor&#123;#4477AA&#125;&#123;F&#125;$</span> cannot be calculated using a standard formula because the shoreline is irregular and the depth varies. Instead, a drone equipped with sonar surveys the region. During each flight, the drone hovers at a specific point <span class="tex">$&#40;x, y&#41;$</span> and measures the water depth <span class="tex">$f&#40;x, y&#41;$</span> in metres; on land, <span class="tex">$f &#61; 0$</span>. Each flight consumes battery power. <strong>What is the most efficient method to estimate <span class="tex">$F$</span> to a specified accuracy using the minimum number of flights?</strong></p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.1.</strong> The reservoir, shaded by its depth: shallow where the river enters, about 30 m deep at the dam. A flight records the depth <span class="tex">$f&#40;x, y&#41;$</span> at one point &#40;<span class="tex">$f &#61; 0$</span> on land&#41;. Right: the depth along the north–south line at <span class="tex">$x$</span>. Dashed: the rectangle <span class="tex">$&#91;a, b&#93; \times &#91;c, d&#93;$</span> around the reservoir.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.lakemap(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="5.2-Recap:-Monte-Carlo-on-the-reservoir">5.2 Recap: Monte Carlo on the reservoir</h2>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="admonition tip"><p class="admonition-title">Recap of Chapter 4 and aim of this chapter</p><div class="markdown"><p>When applied to the problem described above, the Monte Carlo estimators introduced in Chapter 4 are all unbiased and converge to <span class="tex">$F$</span>, but at different rates due to differences in their variances. This chapter examines how variance can be further reduced using the two techniques presented in Chapter 5 of the lecture notes: <strong>antithetic variates</strong> and <strong>Rao–Blackwellization</strong>.</p>
+<p>Recap: The volume is <span class="tex">$\textcolor&#123;#4477AA&#125;&#123;F&#125; &#61; \int_a^b \int_c^d f&#40;x, y&#41;\,dy\,dx &#61; \textcolor&#123;#228833&#125;&#123;V&#125;\,E&#91;f&#40;X, Y&#41;&#93;$</span> &#40;in km² · m &#61; million m³&#41;, where <span class="tex">$&#40;X, Y&#41;$</span> is uniform on the rectangle <span class="tex">$&#91;a, b&#93; \times &#91;c, d&#93;$</span> of area <span class="tex">$\textcolor&#123;#228833&#125;&#123;V&#125; &#61; &#40;b - a&#41;&#40;d - c&#41;$</span>. The estimators of Chapter 4 &#40;lecture notes Eqs. 4.30 and 4.37&#41; are:</p>
+<ul>
+<li><p><strong>sample-mean Monte Carlo</strong>, with <span class="tex">$x_i \sim \mathcal&#123;U&#125;&#40;a, b&#41;$</span> and <span class="tex">$y_i \sim \mathcal&#123;U&#125;&#40;c, d&#41;$</span> independent:</p>
+</li>
+</ul>
+<p class="tex">$$\textcolor&#123;#EE7733&#125;&#123;\theta_N&#125; &#61; \frac&#123;\textcolor&#123;#228833&#125;&#123;V&#125;&#125;&#123;N&#125; \sum_&#123;i&#61;1&#125;^&#123;N&#125; f&#40;\textcolor&#123;#EE7733&#125;&#123;x_i&#125;, \textcolor&#123;#EE7733&#125;&#123;y_i&#125;&#41;, \qquad \mathrm&#123;Var&#125;&#40;\theta_N&#41; &#61; \frac&#123;V^2&#125;&#123;N&#125;\,\mathrm&#123;Var&#125;&#40;f&#40;X, Y&#41;&#41;;$$</p>
+<p>A smaller rectangle around the reservoir &#40;<span class="tex">$V &#61; 0.56$</span>&#41; wastes fewer points than the whole square &#40;<span class="tex">$V &#61; 1$</span>&#41;;</p>
+<ul>
+<li><p><strong>importance sampling</strong>, with points <span class="tex">$&#40;x_i, y_i&#41;$</span> drawn from a density <span class="tex">$\textcolor&#123;#228833&#125;&#123;q&#125;$</span> that follows a satellite sketch of the reservoir:</p>
+</li>
+</ul>
+<p class="tex">$$\textcolor&#123;#EE7733&#125;&#123;\theta_N&#125; &#61; \frac&#123;1&#125;&#123;N&#125; \sum_&#123;i&#61;1&#125;^&#123;N&#125; \frac&#123;f&#40;\textcolor&#123;#EE7733&#125;&#123;x_i&#125;, \textcolor&#123;#EE7733&#125;&#123;y_i&#125;&#41;&#125;&#123;\textcolor&#123;#228833&#125;&#123;q&#40;x_i, y_i&#41;&#125;&#125;.$$</p>
+</div><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.2.</strong> Sample-mean Monte Carlo on the survey square and on the rectangle, and importance sampling with the sketch &#40;green&#41;, all with the same number of flights. Middle: each estimator with the current numbers. Bottom: the estimate after <span class="tex">$N$</span> flights; true volume in blue.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.recap(root, {}, invalidation);
+</script></div><div class="markdown"><p>In general, <span class="tex">$\mathrm&#123;Var&#125;&#40;\theta_N&#41; &#61; \sigma_f^2/N$</span>, where <span class="tex">$\sigma_f^2$</span> is the variance of the contribution of one sample &#40;here <span class="tex">$V^2\,\mathrm&#123;Var&#125;&#40;f&#41;$</span> or <span class="tex">$\mathrm&#123;Var&#125;&#40;f/q&#41;$</span>&#41;.</p>
+</div></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="5.3-The-variance-determines-the-cost">5.3 The variance determines the cost</h2>
+<p>For a standard deviation <span class="tex">$\varepsilon$</span> of the estimate, <span class="tex">$N$</span> samples are needed with</p>
+<p><strong>&#40;1&#41;</strong></p>
+<p class="tex">$$N &#61; \frac&#123;\sigma_f^2&#125;&#123;\varepsilon^2&#125;.$$</p>
+<p>The cost is proportional to <span class="tex">$\sigma_f^2$</span>. A <strong>variance reduction technique</strong> builds an estimator with the same expectation and a smaller <span class="tex">$\sigma_f^2$</span>.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.3.</strong> Each count is the estimate <span class="tex">$\theta_N$</span> from one survey of 100 flights; the survey is repeated many times. The narrower the histogram, the fewer flights are needed.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.surveys(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 5.1</div><div class="quiz-q"><div class="markdown"><p>Sample-mean Monte Carlo on the rectangle needs 28 223 flights for a standard deviation of 1 &#37; of the volume. How many does it need for 0.5 &#37;?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>By &#40;1&#41;, <span class="tex">$N \propto 1/\varepsilon^2$</span>: halving <span class="tex">$\varepsilon$</span> costs four times as many flights, 112 892.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.1v.22.21.1v.1u.1u"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.002 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="5.4-Covariance-and-correlation">5.4 Covariance and correlation</h2>
+<p>Covariance was introduced in Section 1.5.4. Consider a shop that sells umbrellas &#40;income <span class="tex">$X$</span>&#41; and sunglasses &#40;income <span class="tex">$Y$</span>&#41;. Rain increases <span class="tex">$X$</span> but decreases <span class="tex">$Y$</span>. The stability of total income <span class="tex">$X&#43;Y$</span> depends on their covariance.</p>
+<p>The covariance between two random variables <span class="tex">$X$</span> and <span class="tex">$Y$</span> is defined as</p>
+<p class="tex">$$\operatorname&#123;Cov&#125;&#40;X,Y&#41; &#61; E\left&#91;&#40;X-\mu_X&#41;&#40;Y-\mu_Y&#41;\right&#93;.$$</p>
+<p>The variance of the sum is</p>
+<p><strong>&#40;2&#41;</strong></p>
+<p class="tex">$$\operatorname&#123;Var&#125;&#40;X&#43;Y&#41; &#61; \operatorname&#123;Var&#125;&#40;X&#41; &#43; \operatorname&#123;Var&#125;&#40;Y&#41; &#43; 2\operatorname&#123;Cov&#125;&#40;X,Y&#41;.$$</p>
+<p>The correlation coefficient measures the linear relationship between the two variables:</p>
+<p class="tex">$$\rho_&#123;X,Y&#125; &#61; \frac&#123;\operatorname&#123;Cov&#125;&#40;X,Y&#41;&#125;&#123;\sqrt&#123;\operatorname&#123;Var&#125;&#40;X&#41;\operatorname&#123;Var&#125;&#40;Y&#41;&#125;&#125;, \qquad -1 \leq \rho_&#123;X,Y&#125; \leq 1.$$</p>
+<p>The effect of correlation can be summarised as follows:</p>
+<ul>
+<li><p><strong>Positive correlation</strong> &#40;<span class="tex">$\rho_&#123;X,Y&#125;&gt;0$</span>&#41;: Increases the variance of <span class="tex">$X&#43;Y$</span> because both variables tend to fluctuate in the same direction.</p>
+</li>
+<li><p><strong>Uncorrelated</strong> &#40;<span class="tex">$\rho_&#123;X,Y&#125;&#61;0$</span>&#41;: The variance equals the sum of the individual variances. &#40;Uncorrelated does not necessarily mean independent.&#41;</p>
+</li>
+<li><p><strong>Negative correlation</strong> &#40;<span class="tex">$\rho_&#123;X,Y&#125;&lt;0$</span>&#41;: Reduces the variance of <span class="tex">$X&#43;Y$</span> because fluctuations in one variable tend to offset those in the other.</p>
+</li>
+</ul>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.4.</strong> Left: one dot per day. Right: the two incomes and the total; the bar above each histogram spans one standard deviation on either side of the mean. The dashed curve is the total for unrelated incomes.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.hedge(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Question 5.2</div><div class="quiz-q"><div class="markdown"><p>Both incomes have standard deviation 3 and correlation <span class="tex">$\rho &#61; -0.8$</span>. Compute <span class="tex">$\mathrm&#123;Var&#125;&#40;X &#43; Y&#41;$</span>.</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$\mathrm&#123;Cov&#125; &#61; -0.8 \cdot 3 \cdot 3 &#61; -7.2$</span>, so <span class="tex">$\mathrm&#123;Var&#125;&#40;X &#43; Y&#41; &#61; 9 &#43; 9 - 14.4 &#61; 3.6$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1z.1r.1w"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.01 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p>The same holds for the samples of a Monte Carlo estimator &#40;lecture notes Eq. 5.2&#41;:</p>
+<p><strong>&#40;3&#41;</strong></p>
+<p class="tex">$$\mathrm&#123;Var&#125;\Big&#91;\frac&#123;1&#125;&#123;N&#125;\sum_&#123;i&#61;1&#125;^&#123;N&#125; f&#40;X_i&#41;\Big&#93; &#61; \frac&#123;1&#125;&#123;N^2&#125;\Big&#40;\sum_&#123;i&#125; \mathrm&#123;Var&#125;&#40;f&#40;X_i&#41;&#41; &#43; \sum_&#123;i \ne j&#125; \mathrm&#123;Cov&#125;\big&#91;f&#40;X_i&#41;, f&#40;X_j&#41;\big&#93;\Big&#41;.$$</p>
+<p>Negative covariances between samples reduce the variance. Antithetic variates have negative covariances.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="5.5-Antithetic-variates">5.5 Antithetic variates</h2>
+<p>For <span class="tex">$X_i \sim \mathcal&#123;U&#125;&#40;0, 1&#41;$</span>, the mirror image <span class="tex">$\textcolor&#123;#009988&#125;&#123;\bar X_i &#61; 1 - X_i&#125;$</span> is also uniform. Using every random number twice gives the <strong>antithetic estimator</strong> and its variance &#40;lecture notes Eqs. 5.6–5.8&#41;:</p>
+<p><strong>&#40;4&#41;</strong></p>
+<p class="tex">$$\textcolor&#123;#EE7733&#125;&#123;\theta_N^&#123;A&#125;&#125; &#61; \frac&#123;1&#125;&#123;2N&#125; \sum_&#123;i&#61;1&#125;^&#123;N&#125; \Big&#91; f&#40;\textcolor&#123;#EE7733&#125;&#123;X_i&#125;&#41; &#43; f&#40;\textcolor&#123;#009988&#125;&#123;\bar X_i&#125;&#41; \Big&#93;, \qquad \mathrm&#123;Var&#125;&#40;\theta_N^&#123;A&#125;&#41; &#61; \frac&#123;\sigma_f^2 &#43; \textcolor&#123;#009988&#125;&#123;\gamma_f&#125;&#125;&#123;2N&#125;, \qquad \textcolor&#123;#009988&#125;&#123;\gamma_f&#125; &#61; \mathrm&#123;Cov&#125;\big&#91;f&#40;X_i&#41;, f&#40;\bar X_i&#41;\big&#93;.$$</p>
+<p>Plain Monte Carlo with the same <span class="tex">$2N$</span> evaluations has the variance <span class="tex">$\sigma_f^2/&#40;2N&#41;$</span>. Antithetic variates are better exactly when <span class="tex">$\gamma_f &lt; 0$</span>, which holds for every monotone, non-constant <span class="tex">$f$</span>.</p>
+<p><strong>Other distributions.</strong> If <span class="tex">$X &#61; F_X^&#123;-1&#125;&#40;U&#41;$</span> is generated by the inverse transform method &#40;Chapter 2&#41;, its antithetic partner is <span class="tex">$\textcolor&#123;#009988&#125;&#123;\bar X &#61; F_X^&#123;-1&#125;&#40;1 - U&#41;&#125;$</span>. For example: <span class="tex">$\bar X &#61; a &#43; b - X$</span> for <span class="tex">$\mathcal&#123;U&#125;&#40;a, b&#41;$</span>, <span class="tex">$\bar X &#61; 2\mu - X$</span> for <span class="tex">$\mathcal&#123;N&#125;&#40;\mu, \sigma^2&#41;$</span>, and <span class="tex">$\bar X &#61; -\ln&#40;U&#41;/\lambda$</span> for <span class="tex">$X &#61; -\ln&#40;1 - U&#41;/\lambda \sim \mathrm&#123;Exp&#125;&#40;\lambda&#41;$</span>.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.5.</strong> Top: <span class="tex">$f$</span> &#40;black&#41;, the density of <span class="tex">$X$</span> &#40;grey&#41; and <span class="tex">$E&#91;f&#40;X&#41;&#93;$</span> &#40;dashed blue&#41;, with one pair <span class="tex">$X$</span>, <span class="tex">$\bar X$</span> and its average. Bottom: 30 runs of plain Monte Carlo &#40;left&#41; and 30 runs of antithetic variates &#40;right&#41; on the same axes; each line is one run, the estimate after <span class="tex">$2N$</span> evaluations of <span class="tex">$f$</span>. The line below the figure gives the correlation <span class="tex">$\rho &#61; \gamma_f / \sigma_f^2$</span> of <span class="tex">$f&#40;X&#41;$</span> and <span class="tex">$f&#40;\bar X&#41;$</span> for the selected case.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.anti(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Question 5.3.</strong></p>
+
+<p><strong>Match</strong> each case of Figure 5.5 &#40;A–E&#41; with the effect of antithetic variates &#40;1–3&#41;. An effect may be used more than once.</p>
+<ul>
+<li><p>A. <span class="tex">$X \sim \mathcal&#123;U&#125;&#40;0, 1&#41;$</span>, <span class="tex">$f&#40;x&#41; &#61; e^x$</span></p>
+</li>
+<li><p>B. <span class="tex">$X \sim \mathcal&#123;U&#125;&#40;0, 1&#41;$</span>, <span class="tex">$f&#40;x&#41; &#61; \sin&#40;\pi x&#41;$</span></p>
+</li>
+<li><p>C. <span class="tex">$X \sim \mathcal&#123;U&#125;&#40;0, 1&#41;$</span>, <span class="tex">$f&#40;x&#41; &#61; x$</span></p>
+</li>
+<li><p>D. <span class="tex">$X \sim \mathcal&#123;N&#125;&#40;0, 1&#41;$</span>, <span class="tex">$f&#40;x&#41; &#61; x^2$</span></p>
+</li>
+<li><p>E. <span class="tex">$X \sim \mathrm&#123;Exp&#125;&#40;1&#41;$</span>, <span class="tex">$f&#40;x&#41; &#61; 1/&#40;1 &#43; x&#41;$</span></p>
+</li>
+</ul>
+<ol>
+<li><p>The variance is zero: every pair gives the exact value.</p>
+</li>
+<li><p>The variance is smaller, but not zero.</p>
+</li>
+<li><p>The variance is doubled.</p>
+</li>
+</ol>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>A–2, B–3, C–1, D–3, E–2. For a linear <span class="tex">$f$</span>, <span class="tex">$f&#40;X&#41; &#43; f&#40;\bar X&#41;$</span> is constant; for a monotone <span class="tex">$f$</span>, <span class="tex">$\gamma_f &lt; 0$</span>; for an <span class="tex">$f$</span> symmetric about the centre of the distribution, <span class="tex">$f&#40;\bar X&#41; &#61; f&#40;X&#41;$</span> and <span class="tex">$\gamma_f &#61; \sigma_f^2$</span>.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>The reservoir.</strong> For a point <span class="tex">$&#40;x, y&#41;$</span> in the rectangle, the mirror point is <span class="tex">$&#40;\bar x, \bar y&#41; &#61; &#40;a &#43; b - x,\, c &#43; d - y&#41;$</span>, its reflection through the centre. A shallow point near the river is paired with a deep point near the dam, so <span class="tex">$\gamma_f &lt; 0$</span>. The gain is nevertheless small &#40;Figure 5.6&#41;: many points of a pair fall on land, where both depths are 0.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.6.</strong> Top left: the last 30 pairs, each a point &#40;orange&#41; joined to its mirror point &#40;teal&#41;. Top right: the depths of the two points of every pair so far, and their correlation <span class="tex">$\rho$</span>. Bottom: 30 runs of each estimator of the volume.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.antilake(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition warning"><p class="admonition-title">When antithetic variates fail</p><p>By &#40;4&#41;, antithetic variates are better than <span class="tex">$2N$</span> independent samples if and only if <span class="tex">$\gamma_f &lt; 0$</span>. Because <span class="tex">$f&#40;X&#41;$</span> and <span class="tex">$f&#40;\bar X&#41;$</span> have the same variance <span class="tex">$\sigma_f^2$</span>, the covariance satisfies <span class="tex">$-\sigma_f^2 \le \gamma_f \le \sigma_f^2$</span>, and therefore</p>
+<p class="tex">$$0 \;\le\; \mathrm&#123;Var&#125;&#40;\theta_N^&#123;A&#125;&#41; \;\le\; \frac&#123;\sigma_f^2&#125;&#123;N&#125;.$$</p>
+<ul>
+<li><p><span class="tex">$f$</span> monotone: <span class="tex">$\gamma_f \le 0$</span>, so the variance never increases.</p>
+</li>
+<li><p><span class="tex">$f$</span> not monotone: the sign of <span class="tex">$\gamma_f$</span> is not known in advance. If <span class="tex">$f$</span> takes similar values at <span class="tex">$X$</span> and <span class="tex">$\bar X$</span>, then <span class="tex">$\gamma_f &gt; 0$</span> and the variance increases. In the extreme case <span class="tex">$f&#40;\bar X&#41; &#61; f&#40;X&#41;$</span> &#40;<span class="tex">$f$</span> symmetric about the centre of the distribution&#41;, <span class="tex">$\gamma_f &#61; \sigma_f^2$</span>: the variance is that of <span class="tex">$N$</span> independent samples, and half of the <span class="tex">$2N$</span> evaluations are wasted.</p>
+</li>
+<li><p>In several dimensions, all coordinates are mirrored. A reduction is guaranteed only if <span class="tex">$f$</span> is monotone in each coordinate.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="5.6-Rao–Blackwellization">5.6 Rao–Blackwellization</h2>
+<p>Suppose a sample depends on two random variables, <span class="tex">$X$</span> and <span class="tex">$Y$</span>, and the average over <span class="tex">$Y$</span> for a fixed <span class="tex">$X$</span> is known exactly. Then <span class="tex">$Y$</span> need not be drawn: draw only <span class="tex">$X$</span> and record this average, the conditional expectation <span class="tex">$\textcolor&#123;#AA3377&#125;&#123;E&#91;f&#40;X, Y&#41; \mid X&#93;&#125;$</span>. This is the <strong>Rao–Blackwellized estimator</strong> &#40;lecture notes Eqs. 5.13–5.24&#41;:</p>
+<p><strong>&#40;5&#41;</strong></p>
+<p class="tex">$$\textcolor&#123;#EE7733&#125;&#123;\hat\theta_N&#125; &#61; \frac&#123;1&#125;&#123;N&#125;\sum_&#123;i&#61;1&#125;^&#123;N&#125; \textcolor&#123;#AA3377&#125;&#123;E\big&#91;f&#40;X, Y&#41; \mid x_i\big&#93;&#125;, \qquad E&#91;\hat\theta_N&#93; &#61; E&#91;f&#40;X, Y&#41;&#93;, \qquad \hat\sigma_f^2 \le \sigma_f^2.$$</p>
+<p>The variance of one plain sample decomposes by the law of total variance:</p>
+<p class="tex">$$\sigma_f^2 &#61; \underbrace&#123;E\big&#91;\mathrm&#123;Var&#125;&#40;f&#40;X, Y&#41; \mid X&#41;\big&#93;&#125;_&#123;\text&#123;variance due to &#125; Y \text&#123; when &#125; X \text&#123; is fixed&#125;&#125; &#43; \underbrace&#123;\mathrm&#123;Var&#125;\big&#91;\textcolor&#123;#AA3377&#125;&#123;E&#91;f&#40;X, Y&#41; \mid X&#93;&#125;\big&#93;&#125;_&#123;\text&#123;variance due to &#125; X&#125;.$$</p>
+<p>A Rao–Blackwellized sample <span class="tex">$\textcolor&#123;#AA3377&#125;&#123;E&#91;f&#40;X, Y&#41; \mid X&#93;&#125;$</span> does not depend on <span class="tex">$Y$</span>, so its variance is the second term only, <span class="tex">$\hat\sigma_f^2 &#61; \mathrm&#123;Var&#125;\big&#91;E&#91;f \mid X&#93;\big&#93;$</span>. The reduction <span class="tex">$\sigma_f^2 - \hat\sigma_f^2 &#61; E\big&#91;\mathrm&#123;Var&#125;&#40;f \mid X&#41;\big&#93;$</span> is the average variance of <span class="tex">$f$</span> for fixed <span class="tex">$X$</span>, which is never negative.</p>
+<h3 id="5.6.1-Example:-exam-scores-in-four-classes">5.6.1 Example: exam scores in four classes</h3>
+<p>A class is chosen at random, then a student of that class. What is the expected score? The average score of each class is known.</p>
+<ul>
+<li><p><strong>Plain Monte Carlo</strong> draws a class and a student, and records the student&#39;s score.</p>
+</li>
+<li><p><strong>Rao–Blackwellization</strong> draws only a class, and records the class average <span class="tex">$\textcolor&#123;#AA3377&#125;&#123;E&#91;\text&#123;score&#125; \mid \text&#123;class&#125;&#93;&#125;$</span>.</p>
+</li>
+</ul>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.7.</strong> Top: the four classes with their students&#39; scores and the class averages; the newest draw is highlighted. Bottom: what each estimator records.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.classes(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Question 5.4.</strong></p>
+
+<p>Use the four cases of Figure 5.7 to complete the sentence: Rao–Blackwellization gains much when …, and nothing when … .</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p><strong>Example.</strong> The gain is large when the scores vary much inside each class, and there is no gain when all students of a class have the same score.</p>
+<p><strong>In general.</strong> The variance decreases by <span class="tex">$E\big&#91;\mathrm&#123;Var&#125;&#40;f \mid X&#41;\big&#93;$</span>, the average variance of <span class="tex">$f$</span> for fixed <span class="tex">$X$</span>. The gain is large when <span class="tex">$Y$</span> causes most of the variance of <span class="tex">$f$</span>. There is no gain when <span class="tex">$f$</span> depends on <span class="tex">$X$</span> alone, because then <span class="tex">$\mathrm&#123;Var&#125;&#40;f \mid X&#41; &#61; 0$</span>. </p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Question 5.5.</strong></p>
+
+<p><strong>Match</strong> each quantity &#40;A–D&#41; with its meaning &#40;1–4&#41;.</p>
+<ul>
+<li><p>A. <span class="tex">$\sigma_f^2 &#61; \mathrm&#123;Var&#125;&#40;f&#40;X, Y&#41;&#41;$</span></p>
+</li>
+<li><p>B. <span class="tex">$\hat\sigma_f^2 &#61; \mathrm&#123;Var&#125;\big&#91;E&#91;f \mid X&#93;\big&#93;$</span></p>
+</li>
+<li><p>C. <span class="tex">$E\big&#91;\mathrm&#123;Var&#125;&#40;f \mid X&#41;\big&#93;$</span></p>
+</li>
+<li><p>D. <span class="tex">$\sigma_f^2 / \hat\sigma_f^2$</span></p>
+</li>
+</ul>
+<ol>
+<li><p>the factor by which Rao–Blackwellization reduces the number of samples</p>
+</li>
+<li><p>the variance of one Rao–Blackwellized sample</p>
+</li>
+<li><p>the variance of one plain sample</p>
+</li>
+<li><p>the reduction of the variance achieved by Rao–Blackwellization</p>
+</li>
+</ol>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>A–3, B–2, C–4, D–1. By &#40;1&#41;, the number of samples is proportional to the variance of one sample.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h3 id="5.6.2-The-reservoir:-lines-instead-of-points">5.6.2 The reservoir: lines instead of points</h3>
+<p>The sample-mean estimator of Section 5.2 draws both coordinates of a flight, <span class="tex">$x_i$</span> and <span class="tex">$y_i$</span>, and records the depth <span class="tex">$f&#40;x_i, y_i&#41;$</span>. The Rao–Blackwellized estimator draws only the east coordinate <span class="tex">$x_i$</span> and records the conditional expectation of the depth given <span class="tex">$x_i$</span>. Because <span class="tex">$Y$</span> is uniform on <span class="tex">$&#91;c, d&#93;$</span>, this is the mean depth along the north–south line at <span class="tex">$x$</span>:</p>
+<p class="tex">$$\textcolor&#123;#AA3377&#125;&#123;E&#91;f&#40;X, Y&#41; \mid x&#93;&#125; &#61; \frac&#123;1&#125;&#123;d - c&#125; \int_c^d f&#40;x, y&#41;\,dy &#61; \frac&#123;A&#40;x&#41;&#125;&#123;d - c&#125;,$$</p>
+<p>where <span class="tex">$A&#40;x&#41;$</span> is the area of the cross-section of the water along this line &#40;Figure 5.1, right&#41;. The drone obtains <span class="tex">$A&#40;x&#41;$</span> by flying along the line with the sonar recording continuously; one line counts as one flight. Inserting this into &#40;5&#41;, with <span class="tex">$\textcolor&#123;#228833&#125;&#123;V&#125; &#61; &#40;b - a&#41;&#40;d - c&#41;$</span>, gives</p>
+<p class="tex">$$\textcolor&#123;#EE7733&#125;&#123;\hat\theta_N&#125; &#61; \frac&#123;\textcolor&#123;#228833&#125;&#123;V&#125;&#125;&#123;N&#125; \sum_&#123;i&#61;1&#125;^&#123;N&#125; \frac&#123;A&#40;\textcolor&#123;#EE7733&#125;&#123;x_i&#125;&#41;&#125;&#123;d - c&#125; &#61; \frac&#123;\textcolor&#123;#228833&#125;&#123;b - a&#125;&#125;&#123;N&#125; \sum_&#123;i&#61;1&#125;^&#123;N&#125; A&#40;\textcolor&#123;#EE7733&#125;&#123;x_i&#125;&#41;.$$</p>
+<p>This is the sample-mean estimator of the one-dimensional integral <span class="tex">$F &#61; \int_a^b A&#40;x&#41;\,dx$</span> &#40;lecture notes Eq. 4.22&#41;: the &quot;heights&quot; estimator of Chapter 4, with the height <span class="tex">$A&#40;x&#41;$</span>. The heights estimator is therefore the Rao–Blackwellization of the points estimator.</p>
+<p>The cross-section <span class="tex">$A&#40;x&#41;$</span> increases monotonically from the river inlet to the dam. Antithetic variates can therefore be applied to the lines, with <span class="tex">$\bar x_i &#61; a &#43; b - x_i$</span>; the two techniques can be combined &#40;Figure 5.8&#41;.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.8.</strong> Top: points in the rectangle &#40;sample mean, record the depth&#41;; lines &#40;Rao–Blackwellization, record the cross-section <span class="tex">$A&#40;x&#41;$</span>&#41;; mirrored lines &#40;Rao–Blackwellization and antithetic variates&#41;. Bottom: repeated surveys of 100 flights, and the flights needed for a standard deviation of 1 &#37;.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.lake3(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><div class="admonition warning"><p class="admonition-title">Limitations of Rao–Blackwellization</p><ul>
+<li><p>The conditional expectation <span class="tex">$E&#91;f&#40;X, Y&#41; \mid X &#61; x&#93;$</span> must be known exactly for every <span class="tex">$x$</span>, either analytically or from a measurement that yields it directly. If it has to be estimated, the estimate adds a new source of variance, and <span class="tex">$\hat\sigma_f^2 \le \sigma_f^2$</span> no longer holds.</p>
+</li>
+<li><p>Obtaining <span class="tex">$E&#91;f \mid X&#93;$</span> usually costs more than one evaluation of <span class="tex">$f$</span>. The method pays off only if the variance falls by a larger factor than the increase in cost of one sample.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="5.7-All-estimators-compared">5.7 All estimators compared</h2>
+<p><strong>The reservoir.</strong> Figure 5.9 applies every technique of Chapters 4 and 5, and their combinations, to the volume of the reservoir. The techniques act on different sources of variance and can be combined.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.9.</strong> Top: the newest samples of seven estimators of the volume &#40;orange; mirrored partners teal; the sketch green&#41;. Bottom: complete surveys of 100 measurements each, repeated many times; right: the flights each estimator needs for a standard deviation of 1 &#37; of the volume.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.lakeall(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Other integrals.</strong> Which technique works best depends on the integrand. Figure 5.10 compares the estimators on one-dimensional integrals <span class="tex">$F &#61; \int_0^1 f&#40;x&#41;\,dx$</span>: points under the graph &#40;sample mean&#41;, heights &#40;their Rao–Blackwellization&#41;, antithetic, importance sampling, and importance sampling with antithetic pairs. Choose the integrand and the proposal <span class="tex">$q$</span>, or enter an arbitrary <span class="tex">$f$</span>. The ranking changes from case to case, and some estimators fail completely.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.10.</strong> Top: the integrand <span class="tex">$f$</span> and the proposal <span class="tex">$q$</span>. Middle: the newest samples of each estimator. Bottom: each estimator repeated many times with 100 evaluations of <span class="tex">$f$</span>; right: the evaluations needed for a standard deviation of 1 &#37; &#40;★ best, ∞ infinite variance&#41;.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.playground(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Outlook">Outlook</h2>
+<p>All estimators in this chapter draw samples from a known distribution: uniform points in a rectangle, or points from the density <span class="tex">$q$</span> of a sketch. Suppose instead that a chemical has leaked into a lake, and a boat should take water samples at positions distributed in proportion to the concentration <span class="tex">$c&#40;x&#41;$</span> of the chemical &#40;Figure 5.11&#41;. Nothing is known about <span class="tex">$c$</span> in advance: no formula, no sketch, not even the total amount of the chemical that would normalise it to a density. The concentration can only be measured where the boat stops, so the distribution function needed for inverse transform sampling &#40;Chapter 2&#41; is not available. <strong>How can samples be drawn from a distribution that can only be evaluated point by point?</strong> Chapter 6 answers this question with Markov chain Monte Carlo, which combines the Markov chains of Chapter 3 with the Monte Carlo estimator of Chapter 4.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw"><div class="mc-in"></div><div class="fg-cap"><div class="markdown"><p><strong>Figure 5.11.</strong> The concentration <span class="tex">$c&#40;x&#41;$</span> &#40;blurred&#41; is unknown; the boat measures it only where it stops.</p>
+</div></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.plumemap(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Summary">Summary</h2>
+<div class="admonition info"><p class="admonition-title">Equations of this chapter</p><ul>
+<li><p>&#40;1&#41; <span class="tex">$N &#61; \sigma_f^2/\varepsilon^2$</span>: the cost is proportional to the variance of one sample.</p>
+</li>
+<li><p>&#40;2&#41; <span class="tex">$\mathrm&#123;Var&#125;&#40;X &#43; Y&#41; &#61; \mathrm&#123;Var&#125;&#40;X&#41; &#43; \mathrm&#123;Var&#125;&#40;Y&#41; &#43; 2\,\mathrm&#123;Cov&#125;&#40;X, Y&#41;$</span>.</p>
+</li>
+<li><p>&#40;4&#41; Antithetic variates: <span class="tex">$\theta_N^A &#61; \frac&#123;1&#125;&#123;2N&#125;\sum_i &#91;f&#40;X_i&#41; &#43; f&#40;\bar X_i&#41;&#93;$</span>, <span class="tex">$\;\mathrm&#123;Var&#125;&#40;\theta_N^A&#41; &#61; &#40;\sigma_f^2 &#43; \gamma_f&#41;/&#40;2N&#41;$</span>.</p>
+</li>
+<li><p>&#40;5&#41; Rao–Blackwellization: <span class="tex">$\hat\theta_N &#61; \frac1N\sum_i E&#91;f&#40;X, Y&#41; \mid x_i&#93;$</span>, <span class="tex">$\;\hat\sigma_f^2 \le \sigma_f^2$</span>.</p>
+</li>
+</ul>
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Practice-questions">Practice questions</h2>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Practice question 1.</strong></p>
+
+<p>What is the goal of variance reduction, and why does it matter in practice? &#40;2–3 sentences&#41;</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>To build an estimator with the same expectation but a smaller variance <span class="tex">$\sigma_f^2$</span>. By <span class="tex">$N &#61; \sigma_f^2/\varepsilon^2$</span>, the number of samples for a given accuracy is proportional to <span class="tex">$\sigma_f^2$</span>, so halving the variance halves the cost.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Practice question 2</div><div class="quiz-q"><div class="markdown"><p>A variance reduction technique lowers the variance of one sample from <span class="tex">$\sigma_f^2 &#61; 0.3$</span> to <span class="tex">$0.075$</span>. By which factor does the number of samples needed for a given accuracy decrease?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$N &#61; \sigma_f^2/\varepsilon^2$</span> is proportional to <span class="tex">$\sigma_f^2$</span>: <span class="tex">$0.3/0.075 &#61; 4$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.1x"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.001 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Practice question 3</div><div class="quiz-q"><div class="markdown"><p>An estimator needs <span class="tex">$10\,000$</span> samples for a standard deviation <span class="tex">$\varepsilon$</span>. A variance reduction technique halves <span class="tex">$\sigma_f^2$</span>. How many samples does the new estimator need for a standard deviation <span class="tex">$\varepsilon/2$</span>?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$N &#61; \sigma_f^2/\varepsilon^2$</span>: halving <span class="tex">$\sigma_f^2$</span> halves <span class="tex">$N$</span>, halving <span class="tex">$\varepsilon$</span> multiplies it by 4, so <span class="tex">$10\,000 \cdot \tfrac12 \cdot 4 &#61; 20\,000$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.1t.1t.1t.1t.1v"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.001 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Practice question 4</div><div class="quiz-q"><div class="markdown"><p><span class="tex">$\mathrm&#123;Var&#125;&#40;X&#41; &#61; 4$</span>, <span class="tex">$\mathrm&#123;Var&#125;&#40;Y&#41; &#61; 9$</span>, <span class="tex">$\mathrm&#123;Cov&#125;&#40;X, Y&#41; &#61; -3$</span>. Compute <span class="tex">$\mathrm&#123;Var&#125;&#40;X &#43; Y&#41;$</span>.</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p><span class="tex">$4 &#43; 9 &#43; 2&#40;-3&#41; &#61; 7$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.20"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.001 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Practice question 5.</strong></p>
+
+<p><strong>Match</strong> each technique &#40;A–D&#41; with the idea behind it &#40;1–4&#41;.</p>
+<ul>
+<li><p>A. importance sampling</p>
+</li>
+<li><p>B. antithetic variates</p>
+</li>
+<li><p>C. Rao–Blackwellization</p>
+</li>
+<li><p>D. sample mean on a smaller rectangle around the reservoir</p>
+</li>
+</ul>
+<ol>
+<li><p>Draw only some of the random variables and record the exact conditional expectation of <span class="tex">$f$</span> given them.</p>
+</li>
+<li><p>Draw the samples in pairs that are negatively correlated.</p>
+</li>
+<li><p>Draw more samples where <span class="tex">$|f|$</span> is large and weight each by <span class="tex">$1/q$</span>.</p>
+</li>
+<li><p>Do not waste samples where <span class="tex">$f$</span> is certainly zero.</p>
+</li>
+</ol>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>A–3, B–2, C–1, D–4.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Practice question 6.</strong></p>
+
+<p><strong>Match</strong> each quantity &#40;A–D&#41; with its formula &#40;1–4&#41;.</p>
+<ul>
+<li><p>A. <span class="tex">$\mathrm&#123;Var&#125;&#40;\theta_N&#41;$</span> of plain Monte Carlo with <span class="tex">$N$</span> samples</p>
+</li>
+<li><p>B. <span class="tex">$\mathrm&#123;Var&#125;&#40;\theta_N^A&#41;$</span> of antithetic variates with <span class="tex">$N$</span> pairs</p>
+</li>
+<li><p>C. <span class="tex">$\hat\sigma_f^2$</span> of one Rao–Blackwellized sample</p>
+</li>
+<li><p>D. the number of samples <span class="tex">$N$</span> for a standard deviation <span class="tex">$\varepsilon$</span></p>
+</li>
+</ul>
+<ol>
+<li><p><span class="tex">$&#40;\sigma_f^2 &#43; \gamma_f&#41;/&#40;2N&#41;$</span></p>
+</li>
+<li><p><span class="tex">$\sigma_f^2/\varepsilon^2$</span></p>
+</li>
+<li><p><span class="tex">$\sigma_f^2/N$</span></p>
+</li>
+<li><p><span class="tex">$\mathrm&#123;Var&#125;\big&#91;E&#91;f \mid X&#93;\big&#93;$</span></p>
+</li>
+</ol>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>A–3, B–1, C–4, D–2.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Practice question 7</div><div class="quiz-q"><div class="markdown"><p>For an integrand <span class="tex">$f$</span>, <span class="tex">$\sigma_f^2 &#61; 2$</span> and <span class="tex">$\gamma_f &#61; -1.5$</span>. By which factor do antithetic variates reduce the number of evaluations of <span class="tex">$f$</span> compared with plain Monte Carlo, for the same accuracy?</p>
+</div></div>
+<div class="quiz-num"><input placeholder="Your answer" size="14" aria-label="Your answer"> <button class="chk">Check</button> <button class="ans" hidden>Show answer</button></div>
+<div class="quiz-fb no" hidden></div><div class="quiz-fb yes" hidden><b>Correct.</b> <div class="markdown"><p>With <span class="tex">$2N$</span> evaluations, plain Monte Carlo has the variance <span class="tex">$\sigma_f^2/&#40;2N&#41; &#61; 2/&#40;2N&#41;$</span> and antithetic variates <span class="tex">$&#40;\sigma_f^2 &#43; \gamma_f&#41;/&#40;2N&#41; &#61; 0.5/&#40;2N&#41;$</span>. The ratio is <span class="tex">$2/0.5 &#61; 4$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, ans = +dec("1t.1r.1x"), inp = root.querySelector("input");
+const [no, yes] = root.querySelectorAll(".quiz-fb"), show = root.querySelector(".ans"), hint = "";
+let tries = 0;
+function value(s) {
+	if (window.MC && MC.num) return MC.num(s);
+	s = s.trim().replace(/−/g, "-").replace(/π/g, "pi").replace(/\^/g, "**").replace(/,/g, ".");
+	if (/[^0-9+\-*/().eE\s]/.test(s.replace(/pi|sqrt|exp|ln|log/g, ""))) return NaN;
+	try { return Function("return " + s.replace(/pi/g, "Math.PI").replace(/sqrt|exp/g, "Math.$&").replace(/ln|log/g, "Math.log"))(); } catch (e) { return NaN; }
+}
+function check() {
+	const v = value(inp.value);
+	if (!isFinite(v)) { no.hidden = false; yes.hidden = true; no.innerHTML = "<b>Not a number.</b> Write, for example, 0.75, 3/4, 2pi or exp(-1)."; return; }
+	tries++;
+	const ok = Math.abs(v - ans) <= Math.max(0.0, 0.001 * Math.abs(ans)) + 1e-12;
+	no.hidden = ok; yes.hidden = !ok;
+	no.innerHTML = "<b>Not quite.</b> " + (v > ans ? "Your value is too large." : "Your value is too small.") + (hint ? " " + hint : "");
+	show.hidden = ok || tries < 2;
+	if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([no]).catch(() => {});
+}
+root.querySelector(".chk").onclick = check;
+inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") check(); });
+show.onclick = () => { no.hidden = true; yes.hidden = false; yes.querySelector("b").textContent = "Answer: " + +ans.toPrecision(6) + "."; };
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Practice question 8.</strong></p>
+
+<p><strong>Match</strong> each situation &#40;A–D&#41; with its consequence &#40;1–4&#41;.</p>
+<ul>
+<li><p>A. The proposal <span class="tex">$q$</span> is zero where <span class="tex">$f$</span> is not.</p>
+</li>
+<li><p>B. <span class="tex">$f$</span> is symmetric about the centre, <span class="tex">$f&#40;1 - x&#41; &#61; f&#40;x&#41;$</span>, and antithetic variates are used.</p>
+</li>
+<li><p>C. In Rao–Blackwellization, the conditioning variable alone determines <span class="tex">$f$</span>.</p>
+</li>
+<li><p>D. The proposal <span class="tex">$q$</span> decays much faster than <span class="tex">$f$</span> in the tails.</p>
+</li>
+</ul>
+<ol>
+<li><p>The variance doubles.</p>
+</li>
+<li><p>The estimator is biased.</p>
+</li>
+<li><p>Rare samples with huge weights make the variance very large.</p>
+</li>
+<li><p>Nothing is gained, because <span class="tex">$\mathrm&#123;Var&#125;&#40;f \mid X&#41; &#61; 0$</span>.</p>
+</li>
+</ol>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>A–2, B–1, C–4, D–3.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="quiz"><div class="quiz-head">Practice question 9</div><div class="quiz-q"><div class="markdown"><p>Which statement is correct?</p>
+</div></div><div class="quiz-opt" data-i="1" tabindex="0" role="button"><span class="quiz-key">A</span><span><div class="markdown"><p>Both antithetic variates and Rao–Blackwellization can increase the variance.</p>
+</div></span></div><div class="quiz-opt" data-i="2" tabindex="0" role="button"><span class="quiz-key">B</span><span><div class="markdown"><p>Antithetic variates can increase the variance; Rao–Blackwellization cannot.</p>
+</div></span></div><div class="quiz-opt" data-i="3" tabindex="0" role="button"><span class="quiz-key">C</span><span><div class="markdown"><p>Neither method can increase the variance.</p>
+</div></span></div><div class="quiz-fb" data-i="1" hidden><b></b> <div class="markdown"><p>Rao–Blackwellization reduces the variance by <span class="tex">$E\big&#91;\mathrm&#123;Var&#125;&#40;f \mid X&#41;\big&#93; \ge 0$</span>, so it can never increase it.</p>
+</div></div><div class="quiz-fb" data-i="2" hidden><b></b> <div class="markdown"><p>Antithetic variates increase the variance when <span class="tex">$\gamma_f &gt; 0$</span>; Rao–Blackwellization reduces it by <span class="tex">$E\big&#91;\mathrm&#123;Var&#125;&#40;f \mid X&#41;\big&#93; \ge 0$</span>.</p>
+</div></div><div class="quiz-fb" data-i="3" hidden><b></b> <div class="markdown"><p>Antithetic variates increase the variance when <span class="tex">$\gamma_f &gt; 0$</span>, and double it when <span class="tex">$f&#40;\bar X&#41; &#61; f&#40;X&#41;$</span>.</p>
+</div></div>
+<script type="text/pluto">
+const dec = s => s.split(".").map(t => String.fromCharCode(parseInt(t, 36) - 17)).reverse().join("");
+const root = currentScript.parentElement, key = +dec("1v");
+const pick = o => {
+	const ok = +o.dataset.i === key;
+	root.querySelectorAll(".quiz-fb").forEach(f => { f.hidden = f.dataset.i !== o.dataset.i; f.className = "quiz-fb " + (ok ? "yes" : "no"); f.querySelector("b").textContent = ok ? "Correct." : "Not quite."; });
+	root.querySelectorAll(".quiz-opt").forEach(x => x.classList.remove("right", "wrong"));
+	void o.offsetWidth; o.classList.add(ok ? "right" : "wrong");
+};
+root.querySelectorAll(".quiz-opt").forEach(o => { o.onclick = () => pick(o); o.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o); } }; });
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Practice question 10.</strong></p>
+
+<p>State the Rao–Blackwellized estimator of <span class="tex">$E&#91;f&#40;X, Y&#41;&#93;$</span> and explain in 3–4 sentences if it is unbiased and why it never has a larger variance than the standard estimator.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p><span class="tex">$\hat\theta_N &#61; \frac1N\sum_i E&#91;f&#40;X, Y&#41; \mid x_i&#93;$</span>, with <span class="tex">$x_i$</span> drawn from the distribution of <span class="tex">$X$</span>. It is unbiased. The variance of one standard sample splits into <span class="tex">$E&#91;\mathrm&#123;Var&#125;&#40;f \mid X&#41;&#93; &#43; \mathrm&#123;Var&#125;&#40;E&#91;f \mid X&#93;&#41;$</span>. The Rao–Blackwellized sample has only the second part, and the first part is never negative.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Practice question 11.</strong></p>
+
+<p>Write pseudocode for the Rao–Blackwellized estimator of <span class="tex">$E&#91;f&#40;X, Y&#41;&#93;$</span>, given a function <span class="tex">$g&#40;x&#41; &#61; E&#91;f&#40;X, Y&#41; \mid X &#61; x&#93;$</span>.</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><pre><code>S ← 0
+for i &#61; 1, …, N
+    draw xᵢ from the distribution of X
+    S ← S &#43; g&#40;xᵢ&#41;
+return S / N</code></pre>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Practice question 12.</strong></p>
+
+<p>Name one method to reduce the variance of a Monte Carlo estimator, and explain in words, without equations, how and why it works. &#40;3–4 sentences&#41;</p>
+
+<div class="admonition hint"><p class="admonition-title">Answer</p><p>Antithetic variates. Each random number is used twice: once as it is and once mirrored, so that a sample that happens to be too large is paired with one that tends to be too small. For a monotone integrand the two errors partly cancel, and the average of a pair scatters less than the average of two independent samples. The expectation is unchanged, because the mirrored number has the same distribution as the original.</p>
+
+</div>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Programming-exercises">Programming exercises</h2>
+<p><strong>Exercise 1.</strong> Complete <code>antithetic&#40;f, N, rng&#41;</code>: the estimate &#40;4&#41; of <span class="tex">$\int_0^1 f&#40;x&#41;\,dx$</span> from <span class="tex">$N$</span> uniform random numbers &#40;<span class="tex">$2N$</span> evaluations of <code>f</code>&#41;.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ex_anti(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 2.</strong> Complete <code>antithetic_exp&#40;g, N, rng&#41;</code>: the antithetic estimate of <span class="tex">$E&#91;g&#40;X&#41;&#93;$</span> for <span class="tex">$X \sim \mathrm&#123;Exp&#125;&#40;1&#41;$</span> from <span class="tex">$N$</span> uniform random numbers.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ex_anti_exp(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 3.</strong> <code>hit_or_miss&#40;N, rng&#41;</code> estimates <span class="tex">$\int_0^1 x^2\,dx$</span> with <span class="tex">$N$</span> uniform points in the unit square. Complete <code>rb_square&#40;N, rng&#41;</code>: the Rao–Blackwellized estimate &#40;5&#41;, conditioning on <span class="tex">$x$</span>.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ex_rb(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><p><strong>Exercise 4.</strong> Complete <code>mirrored_lines&#40;N, rng&#41;</code>: the antithetic estimate of the reservoir volume from <span class="tex">$N$</span> mirrored pairs of lines in <span class="tex">$&#91;0.1, 0.9&#93;$</span>. <code>cross_section&#40;x&#41;</code> returns <span class="tex">$A&#40;x&#41;$</span>.</p>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="mcw mcw-plain"><div class="mc-in"></div>
+<script type="text/pluto">
+const root = currentScript.parentElement.querySelector(".mc-in");
+for (let i = 0; !window.MC && i < 400; i++) await new Promise(r => setTimeout(r, 50));
+window.MC.ex_mirror(root, {}, invalidation);
+</script></div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><div class="markdown"><h2 id="Further-reading">Further reading</h2>
+<ul>
+<li><p>A. B. Owen, <em>Monte Carlo theory, methods and examples</em>, 2013, Chapter 8: <a href="https://artowen.su.domains/mc/">https://artowen.su.domains/mc/</a>.</p>
+</li>
+<li><p>S. M. Ross, <em>Simulation</em>, 5th ed., Academic Press, 2013, Chapter 9.</p>
+</li>
+</ul>
+<h2 id="References">References</h2>
+<ul>
+<li><p>I. F. Sbalzarini and C. Zechner, <em>Stochastic Modeling and Simulation</em>, lecture notes, TU Dresden, Faculty of Computer Science, and Center for Systems Biology Dresden, winter semester 2021/22, Chapters 4 and 5.</p>
+</li>
+</ul>
+</div></div></pluto-output></pluto-cell>
+<pluto-cell class="code_folded"><pluto-output class="rich_output" mime="text/html"><div class="raw-html-wrapper"><style>
+.fg{margin:10px 0 6px}
+.fg svg.fig{display:block;max-width:100%;height:auto;background:#fff}
+.fg-cap{font-size:.9rem;color:#333;line-height:1.4;margin:6px 2px 0;max-width:720px}
+.fg-cap p{margin:0}
+.mcw{border:1px solid #e3e3df;border-radius:4px;padding:8px 8px 6px;background:#fff;margin:10px 0}
+.mc-row{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+.mc-row canvas{display:block}
+.mc-bar{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin:4px 0 6px;font:13px system-ui,sans-serif;color:#333}
+.mc-bar button{font:inherit;padding:3px 12px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.mc-bar button.mc-play{min-width:84px;border-color:#4477AA;color:#2a4a6e}
+.mc-bar select{font:inherit;padding:1px 4px;max-width:330px}
+.mc-bar input[type=range]{vertical-align:middle;accent-color:#4477AA}
+.mc-tabs{display:flex;gap:0;margin:0 0 6px;font:13px system-ui,sans-serif}
+.mc-tabs button{font:inherit;padding:5px 14px;border:1px solid #cfcfca;background:#fafaf8;cursor:pointer;margin-right:-1px}
+.mc-tabs button.on{background:#4477AA;border-color:#4477AA;color:#fff}
+.mc-read{font:13.5px/1.5 system-ui,sans-serif;color:#333;min-height:2.9em;margin-top:2px}
+.quiz{border:1px solid #e3e3df;border-radius:4px;padding:10px 14px;margin:14px 0;background:#fdfdfc}
+.quiz-head{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:#AA3377;margin-bottom:4px}
+.quiz-q p{margin:2px 0 6px}
+.quiz-opt{display:flex;gap:10px;align-items:baseline;border:1px solid #e3e3df;border-radius:4px;padding:5px 10px;margin:6px 0;cursor:pointer;background:#fff}
+.quiz-opt:hover{border-color:#4477AA}
+.quiz-opt p,.quiz-fb p{margin:0}
+.quiz-key{font-weight:700;color:#8c8c8c;min-width:1.2em}
+.quiz-opt.right{border-color:#228833;background:#eef6f0}
+.quiz-opt.wrong{border-color:#CC3311;background:#fbf1ee}
+.quiz-fb{border-radius:3px;padding:7px 12px;margin:6px 0 2px;font-size:.95rem}
+.quiz-fb.yes{background:#eef6f0;border-left:3px solid #228833}
+.quiz-fb.no{background:#fbf1ee;border-left:3px solid #CC3311}
+.quiz-num input{font:inherit;padding:3px 8px;border:1px solid #cfcfca;border-radius:3px}
+.quiz-num button{padding:2px 10px;cursor:pointer}
+.pc{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fafaf7;border:1px solid #e0e0da;border-radius:4px;padding:6px 0;min-width:300px;max-width:470px;color:#1b1b1b}
+.pc-head{font:700 .72rem system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#3d4a5c;padding:0 10px 4px}
+.pc-ln{position:relative;padding:0 10px 0 34px;white-space:pre}
+.pc-no{position:absolute;left:8px;color:#a0a09a;z-index:1}
+.pc-ln code{position:relative;z-index:1;font:inherit;background:none;padding:0}
+.mc-col{display:flex;flex-direction:column;gap:4px;width:322px}
+.mc-col canvas{display:block}
+.mc-eq{font:14px/1.6 "Latin Modern Math","STIX Two Math","Cambria Math",Georgia,serif;color:#222;margin:4px 4px 2px;padding:5px 10px;background:#f7f7f4;border-left:3px solid #AA3377}
+.pc.pc-fig{min-width:0;max-width:none;width:322px;box-sizing:border-box;font-size:11.6px;line-height:1.5;padding:5px 0}
+.pc-ln.pc-on{background:#fde9d6}
+.pc-ln.pc-on .pc-no{color:#EE7733;font-weight:700}
+.pc-ln code sub{font-size:.75em}
+.fill{border:1px solid #e3e3df;border-radius:4px;padding:10px 14px;margin:14px 0;background:#fdfdfc}
+.fill .pc{max-width:none}
+.fill select{font:inherit;font-size:.95em;padding:0 2px;border:1px solid #b9b9b3;border-radius:3px;background:#fffbe9}
+.fill select.right{border-color:#228833;background:#eef6f0}
+.fill select.wrong{border-color:#CC3311;background:#fbf1ee}
+.fill-list{margin:4px 0;padding-left:1.4em;line-height:1.9}
+.fill-bar{margin-top:8px;display:flex;gap:10px;align-items:center;font-size:.92rem}
+.fill-bar button{padding:2px 10px;cursor:pointer}
+.mc-log2{font:12.5px/1.5 system-ui,sans-serif;color:#222;background:#fafaf7;border:1px solid #e0e0da;border-left:3px solid #EE7733;border-radius:3px;padding:4px 8px;min-height:2.9em}
+.mc-log2 sub{font-size:.75em}
+.mc-hint{color:#777;font-size:12.5px}
+.tf-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border:1px solid #e3e3df;border-radius:4px;padding:5px 10px;margin:6px 0;background:#fff}
+.tf-row p{margin:0}
+.tf-b button{padding:1px 10px;margin-left:4px;cursor:pointer}
+.tf-fb{grid-column:1/3;font-size:.93rem;color:#333;padding:3px 0 1px}
+.tf-fb::before{content:attr(data-v) " ";font-weight:700}
+.tf-row.right{border-color:#228833;background:#eef6f0}
+.tf-row.wrong{border-color:#CC3311;background:#fbf1ee}
+.gal{margin:6px 0 2px}
+.gal-row{display:grid;grid-template-columns:1fr 110px;gap:2px 10px;align-items:center;border:1px solid #e3e3df;border-radius:4px;padding:4px 10px;margin:4px 0;font:13px system-ui,sans-serif}
+.gal-row select{font:inherit}
+.gal-why{grid-column:1/3;font-size:12.5px;color:#333}
+.gal-why::before{content:"answer: " attr(data-v) " · ";font-weight:700}
+.gal-row.right{border-color:#228833;background:#eef6f0}
+.gal-row.wrong{border-color:#CC3311;background:#fbf1ee}
+.mc-col3{display:flex;flex-direction:column;width:158px;gap:2px}
+.mc-head3{font:700 12px system-ui,sans-serif}
+.mc-log3{font:11.5px/1.45 system-ui,sans-serif;color:#222;min-height:4.4em}
+.mc-log3 sub{font-size:.75em}
+.mc-in-text{font:13px ui-monospace,Menlo,monospace;padding:2px 6px}
+.mc-read sub,.mc-eq sub{font-size:.75em}
+.pluto-docs-binding{display:none}
+pluto-output table td,pluto-output table th{font-family:inherit !important;font-size:.95rem}
+.fg-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start}
+.pl{border:1px solid #e3e3df;border-radius:4px;padding:8px 4px 6px;background:#fff;margin:8px 0}
+.pl-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font:13px system-ui,sans-serif}
+.pl-bar button,.pn-b,.mc-btn{font:13px system-ui,sans-serif;padding:2px 10px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.pl-bar input[type=range]{flex:1;min-width:160px;accent-color:#4477AA}
+.pl-read{font:13px system-ui,sans-serif;color:#333;min-height:1.4em;margin-top:4px}
+.mc-bar input[type=number]{font:13px system-ui,sans-serif;padding:1px 4px;border:1px solid #cfcfca;border-radius:3px;width:4.2em}
+.mc-bar input[type=checkbox]{accent-color:#4477AA}
+.mc-math{font:13px/1.5 system-ui,sans-serif;margin:4px 2px}
+.drawpad button{font:13px system-ui,sans-serif;padding:1px 8px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.admonition.tasks{border-color:#6a4c93;background:#f4f1f8}
+.admonition.tasks>.admonition-title{background:#6a4c93;color:#fff}
+.admonition.situation{border-color:#b0651a;background:#fdf6ee}
+.admonition.situation>.admonition-title{background:#b0651a;color:#fff}
+.mcw.mcw-plain{border:none;padding:0;background:none;margin:4px 0}
+.cq{border:1px solid #e3e3df;border-radius:4px;background:#fdfdfc;margin:10px 0;padding:6px 0 8px}
+.cq-code{font:13.5px/1.7 JuliaMono,ui-monospace,Menlo,Consolas,monospace;background:#fffefa;border-top:1px solid #efeee8;border-bottom:1px solid #efeee8;padding:5px 0;color:#1b1b1b;overflow-x:auto}
+.cq-ln{position:relative;padding:0 12px 0 36px;white-space:pre}
+.cq-no{position:absolute;left:8px;width:18px;text-align:right;color:#b4b4ae;font-size:11.5px}
+.cq-in{font:inherit;padding:0 5px;border:1px solid #b9b9b3;border-radius:3px;background:#fffbe9;color:#1b1b1b;max-width:calc(100% - 4ch)}
+.cq-in:focus{outline:2px solid #4477AA55;border-color:#4477AA}
+.cq-bar{display:flex;gap:10px;align-items:center;padding:7px 12px 0;font:13px system-ui,sans-serif;color:#666}
+.cq-run{font:13px system-ui,sans-serif;padding:2px 12px;border:1px solid #4477AA;color:#2a4a6e;border-radius:3px;background:#fafaf8;cursor:pointer}
+.cq-out{padding:0 12px}
+.cq-out:empty{display:none}
+.cq-out .admonition{margin:8px 0 4px}
+.cq-err{white-space:pre-wrap;margin:0;font:12.5px JuliaMono,ui-monospace,monospace}
+.cq-demo{padding:0}
+.cq-demo .cq-code{border-top:none}
+.cq-demo .cq-bar{padding:5px 12px}
+.cq-res{padding:5px 12px;border-bottom:1px solid #efeee8;font:13px/1.5 JuliaMono,ui-monospace,monospace;color:#333;min-height:1.4em}
+.cq-res pre{margin:0;white-space:pre-wrap;font:inherit;background:none;padding:0}
+.cq-res .fg{margin:0}
+.fill-bar{display:flex;gap:10px;align-items:center;margin-top:8px;font:13px system-ui,sans-serif}
+.fill-bar button{font:13px system-ui,sans-serif;padding:2px 10px;border:1px solid #cfcfca;border-radius:3px;background:#fafaf8;cursor:pointer}
+.quiz-fb[hidden]{display:none}
+
+
+.og{border:1px solid #e3e3df;border-radius:6px;padding:12px 14px;margin:10px 0;font-family:system-ui,sans-serif}
+.og-top{display:flex;justify-content:space-between;font-size:14px}
+.og-opts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.og-opts button{padding:5px 10px;border:1px solid #cfcfca;border-radius:4px;background:#fff;cursor:pointer;font:inherit;font-size:13.5px}
+.og-opts button.ok{border-color:#228833;background:#eef6f0}.og-opts button.no{border-color:#CC3311;background:#fbf1ee}
+.og-fb{min-height:1.6em;font-weight:600;font-size:14px;margin-bottom:6px}
+
+
+.pc-ln{position:relative;padding:0 10px 0 34px;white-space:pre}
+.pc-no{position:absolute;left:8px;color:#a0a09a;z-index:1}
+.pc-ln code{position:relative;z-index:1;font:inherit;background:none;padding:0}
+.pc-mark{position:absolute;left:0;right:0;top:0;bottom:0;background:#e3ecf8;border-left:3px solid #4477AA;z-index:0}
+
+
+.admonition.notation{border-color:#1f5aa6;background:#f3f6fb}
+ol.rvq li{margin:3px 0}
+ol.rvq li span{display:inline-block;min-width:390px}
+.rk-keys{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.rk-key{font:inherit;min-width:46px;padding:10px 4px;font-size:14px;border:1px solid #bbb;border-radius:6px;background:#fbfaf6;cursor:pointer}
+.rk-black{background:#3a3a3a;color:#fff;border-color:#3a3a3a}
+.pg-coins{display:flex;flex-wrap:wrap;gap:3px;min-height:34px;padding:6px;border:1px solid #e3e3df;border-radius:4px;background:#fafaf7;margin:6px 0}
+.pg-coin{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:600 13px ui-monospace,monospace;border:2px solid #999;background:#fff}
+.pg-coin.h{background:#e8c547}
+.mc-bar button.on{background:#1f5aa6;color:#fff;border-color:#1f5aa6}
+.cs-in{width:100%;max-width:680px;font:14px ui-monospace,monospace;padding:6px;box-sizing:border-box}
+.drawpad button.on{background:#1f5aa6;color:#fff;border-color:#1f5aa6}
+
+
+
+.mc-form{width:204px;box-sizing:border-box;padding:2px 4px;font:12px/1.55 system-ui,sans-serif;color:#222}
+.mc-form sub{font-size:.75em}
+.mc-keys{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 2px 2px;font:12px system-ui,sans-serif;color:#333}
+.mc-key{display:inline-flex;align-items:center;gap:6px}
+.mc-key-line{display:inline-block;width:22px;border-top:2.5px solid #888}
+.mc-side{width:330px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.mc-side-h{font:700 13px system-ui,sans-serif}
+.mc-log{font:12.5px/1.5 system-ui,sans-serif;color:#222;min-height:4.6em}
+.mc-log sub{font-size:.75em}
+.mc-x{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px}
+.cq-head{font:700 .72rem system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#3d4a5c;margin:0 0 4px}
+.cq-note{font:12.5px system-ui,sans-serif;color:#555;margin-left:8px}
+@media (prefers-color-scheme: dark) {
+	.mcw,.quiz,.fill,.cq{color-scheme:light;color:#222;--pluto-output-color:#222;--pluto-output-h-color:#222;--black:#222;--white:#fff}
+	.mcw,.quiz,.fill{background:#fbfbf9;border-color:#4a4a4a}
+	.mcw.mcw-plain{background:#fbfbf9;border:1px solid #4a4a4a;padding:6px 8px}
+	.mcw a,.quiz a,.fill a{color:#2a4a6e}
+	.mcw svg,.mcw canvas,.mcw img{filter:none !important}
+	mjx-container [fill="#4477AA" i]{fill:#7EA6D9;stroke:#7EA6D9}
+	mjx-container [fill="#228833" i]{fill:#5DBB6E;stroke:#5DBB6E}
+	mjx-container [fill="#EE7733" i]{fill:#F39A5B;stroke:#F39A5B}
+	mjx-container [fill="#AA3377" i]{fill:#D9709F;stroke:#D9709F}
+	mjx-container [fill="#009988" i]{fill:#3CC0B0;stroke:#3CC0B0}
+	mjx-container [fill="#CC3311" i]{fill:#EE6650;stroke:#EE6650}
+	mjx-container [fill="#999999" i]{fill:#B0B0B0;stroke:#B0B0B0}
+	mjx-container [fill="#1f5aa6" i]{fill:#7EA6D9;stroke:#7EA6D9}
+	mjx-container [fill="#2f7d55" i]{fill:#5DBB6E;stroke:#5DBB6E}
+	mjx-container [fill="#6a4c93" i]{fill:#A88BD6;stroke:#A88BD6}
+	mjx-container [fill="#d9730d" i]{fill:#F39A5B;stroke:#F39A5B}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#4477AA" i]{fill:#4477AA;stroke:#4477AA}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#228833" i]{fill:#228833;stroke:#228833}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#EE7733" i]{fill:#EE7733;stroke:#EE7733}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#AA3377" i]{fill:#AA3377;stroke:#AA3377}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#009988" i]{fill:#009988;stroke:#009988}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#CC3311" i]{fill:#CC3311;stroke:#CC3311}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#999999" i]{fill:#999999;stroke:#999999}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#1f5aa6" i]{fill:#1f5aa6;stroke:#1f5aa6}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#2f7d55" i]{fill:#2f7d55;stroke:#2f7d55}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#6a4c93" i]{fill:#6a4c93;stroke:#6a4c93}
+	:is(.mcw,.quiz,.fill,.cq) mjx-container [fill="#d9730d" i]{fill:#d9730d;stroke:#d9730d}
+}
+</style></div></pluto-output></pluto-cell>
+</pluto-notebook>
+<nav class="pn"><a class="pn-prev" href="chapter-4.html">← Chapter 4: Monte Carlo Methods</a><a class="pn-next" href="chapter-6.html">Chapter 6: Markov Chain Monte Carlo and the Gibbs Sampler →</a></nav>
+</main>
+<footer class="cf"><p>Following the lecture notes <i>Stochastic Modeling and Simulation</i> by I. F. Sbalzarini and C. Zechner, Technische Universität Dresden.</p></footer>
+</body></html>
