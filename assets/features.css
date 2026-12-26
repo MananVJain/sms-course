@@ -1,0 +1,36 @@
+/* progress, saved answers, reset, section links */
+.cp-bar{display:flex;align-items:center;gap:12px;margin:0 0 14px;font:14px system-ui,sans-serif;color:#555}
+.cp-track{flex:1;height:6px;border-radius:3px;background:#e6e6e2;overflow:hidden}
+.cp-track i{display:block;height:100%;background:#228833;transition:width .3s}
+.cp-done>.quiz-head::after,.cq.cp-done::before{content:"✓ solved";color:#22764a;font:600 12px system-ui,sans-serif;letter-spacing:0;text-transform:none;margin-left:8px}
+.cq.cp-done::before{display:block;margin:0 0 2px 12px}
+.cp-tools{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;padding:0 4px}
+.cp-tools button,.cp-all button{font:13px system-ui,sans-serif;background:none;border:none;color:#666;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:4px}
+.cp-tools button:hover,.cp-all button:hover{color:#2b4c7e}
+.cp-all{text-align:right;margin-top:20px}
+.cp-tip{position:fixed;z-index:90;box-sizing:border-box;padding:8px 12px;background:#fff;border:1px solid #c9ced6;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.14);font:14px/1.45 system-ui,sans-serif;color:#222}
+.cp-tip[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.cp-track i{transition:none}}
+/* two settings side by side */
+.cmp-on{overflow:hidden}
+.cmp{position:fixed;inset:0;z-index:120;overflow:auto;background:#fff;color:#222;color-scheme:light}
+.cmp-bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:8px 16px;background:#fff;border-bottom:1px solid #ddd;font:15px/1.4 system-ui,sans-serif}
+.cmp-bar b{margin-right:auto}
+.cmp-bar button{font:inherit;min-height:34px;padding:4px 14px;border:1px solid #b9b9b3;border-radius:4px;background:#fff;color:#222;cursor:pointer}
+.cmp-bar .cmp-start{border-color:#4477AA;color:#2a4a6e}
+.cmp-bar button:hover{background:#f3f5f8}
+.cmp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1500px;margin:0 auto}
+.cmp-side{padding:14px 18px;min-width:0}
+.cmp-side+.cmp-side{border-left:1px solid #ddd}
+.cmp-side .mcw{margin:0!important;border:0;padding:0}
+.cmp canvas,.cmp svg[viewBox]{max-width:100%!important;height:auto!important}
+.cmp .mc-col,.cmp .pc.pc-fig{max-width:100%}
+.cmp .mc-bar label{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 4px;max-width:100%}
+.cmp .mc-bar select{max-width:100%;min-width:0}
+@media(max-width:760px){.cmp-row{grid-template-columns:minmax(0,1fr)}.cmp-side{padding:10px}.cmp-side+.cmp-side{border-left:0;border-top:2px solid #ddd}}
+/* meaning of a symbol */
+mjx-container g.sym-on{fill:#c4410c;stroke:#c4410c}
+.sym-tip{position:absolute;z-index:90;max-width:min(300px,calc(100vw - 16px));box-sizing:border-box;padding:7px 11px;background:#1f2937;color:#fff;border-radius:5px;font:14px/1.4 system-ui,sans-serif;pointer-events:none;width:max-content}
+.sym-tip[hidden]{display:none}
+.sym-tip small{display:block;color:#b9c3d0;font-size:12px}
+@media print{.sym-tip,.cmp{display:none}}
